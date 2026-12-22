@@ -1,8 +1,9 @@
+--Create Team Dev Karimi
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name 'rs-hud'
+name 'P_hud'
 description 'HUD for ESX Legacy: status, live microphone, gang row, half circle speedometer with turn signals, hunger and thirst, map, player info, notifications and progress bar'
 version '1.4.0'
 
@@ -32,7 +33,7 @@ files {
     'html/icons.js',
     'html/app.js',
     'html/fonts/Vazirmatn.woff2',
-    'html/img/*', -- the server logo
+    'html/img/*',
     'html/img/icons/*.png',
     'assets/minimap_mask.png',
 }

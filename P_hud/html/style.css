@@ -1,3 +1,4 @@
+/*Create Team Dev Karimi*/
 @font-face {
     font-family: 'Vazirmatn';
     src: url('fonts/Vazirmatn.woff2') format('woff2');
@@ -6,7 +7,7 @@
 
 :root {
     --accent: #ff3b4e;
-    --danger: #ff3b4e; /* warnings stay red whatever the accent is */
+    --danger: #ff3b4e;
     --c-health: #ff4d5e;
     --c-armor: #5b8cff;
     --c-hunger: #ffb020;
@@ -21,8 +22,8 @@
     --text: #f4f4f5;
     --muted: #a1a1aa;
 
-    --safe: 0; /* safe zone in percent, sent by the client */
-    /* where the map is, as fractions of the screen; the client sends the real values */
+    --safe: 0;
+
     --map-x: 0.0063;
     --map-y: 0.7627;
     --map-w: 0.161;
@@ -40,7 +41,6 @@
 }
 
 html {
-    /* 16px at 1080p, scales with the screen */
     font-size: max(11px, calc(100vh / 67.5));
 }
 
@@ -103,8 +103,6 @@ button {
     box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.28);
 }
 
-/* ------------------------------------------------------------------ server card */
-
 #side {
     position: absolute;
     top: var(--edge-y);
@@ -115,7 +113,6 @@ button {
     width: 17rem;
 }
 
-/* three lines in the colours of the Iranian flag, strong on the right, fading out to the left */
 #flag {
     display: flex;
     flex-direction: column;
@@ -143,7 +140,6 @@ button {
     border-radius: 0.8rem;
 }
 
-/* the star emblem sits on a tile; a logo picture stands on its own */
 #card-logo {
     flex: none;
     width: 2.9rem;
@@ -227,7 +223,6 @@ button {
     display: none;
 }
 
-/* without a Discord link the ID sits right under the name */
 #card-discord:empty {
     display: none;
 }
@@ -235,8 +230,6 @@ button {
 #card-discord:empty + #card-id {
     margin-left: 0;
 }
-
-/* ------------------------------------------------------------------ player info: one box per row */
 
 #info {
     display: flex;
@@ -283,8 +276,6 @@ button {
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
-
-/* ------------------------------------------------------------------ weapon: a small box under the job row */
 
 #weapon {
     align-self: flex-end;
@@ -360,9 +351,6 @@ button {
     color: var(--danger);
 }
 
-/* ------------------------------------------------------------------ location */
-
-/* sits on top of the map, as wide as the map: pin on the left, place on the right */
 #location {
     position: absolute;
     left: calc(var(--map-x) * 100vw);
@@ -427,9 +415,6 @@ button {
     color: var(--muted);
 }
 
-/* ------------------------------------------------------------------ status rings */
-
-/* under the map, lined up with its edges */
 #dock {
     position: absolute;
     left: calc(var(--map-x) * 100vw);
@@ -490,7 +475,6 @@ button {
     transition: stroke-dasharray 0.25s linear;
 }
 
-/* the pictures stay well inside the track, so nothing touches the ring */
 .stat .icon {
     position: absolute;
     inset: 0;
@@ -511,7 +495,6 @@ button {
     object-fit: contain;
 }
 
-/* the dark red heart needs a little light on the dark background */
 .stat[data-key="health"] .icon img {
     filter: brightness(1.18);
 }
@@ -528,7 +511,6 @@ button {
     animation: talk 0.45s ease-in-out infinite alternate;
 }
 
-/* the microphone fills while you transmit, and empties again as soon as you stop */
 .stat[data-key="voice"] .value {
     transition: stroke-dasharray 0.18s ease, opacity 0.18s ease;
 }
@@ -549,7 +531,6 @@ button {
     to { transform: scale(1.18); }
 }
 
-/* vi_radio wheel open: the speedometer stays, the rest of the HUD steps back */
 #side,
 #location,
 #dock {
@@ -562,8 +543,6 @@ button {
     opacity: 0.35;
 }
 
-/* ------------------------------------------------------------------ speedometer */
-
 #speedo {
     position: absolute;
     right: var(--edge-x);
@@ -574,7 +553,6 @@ button {
     align-items: center;
 }
 
-/* an open dial: the arc covers the top, the speed sits inside it */
 #gauge {
     position: relative;
     width: 13rem;
@@ -599,7 +577,6 @@ button {
     stroke-width: 1.6;
 }
 
-/* the last 14% of the arc, where the red ticks are */
 #rpm-redline {
     stroke: var(--danger);
     stroke-width: 1.6;
@@ -681,7 +658,6 @@ button {
     letter-spacing: 0.08em;
 }
 
-/* gear, lights and turn signals in one pill under the dial */
 #indicators {
     position: relative;
     display: flex;
@@ -731,13 +707,12 @@ button {
     animation: blink 0.7s steps(2, start) infinite;
 }
 
-/* turn signals: amber and blinking while they are on */
 .turn {
     width: 1.15rem;
 }
 
 #turn-left {
-    margin-left: 0.35rem; /* a little gap before the arrows, like a dash */
+    margin-left: 0.35rem;
 }
 
 .turn.on {
@@ -756,8 +731,6 @@ button {
 @keyframes turn-blink {
     50% { opacity: 0.15; }
 }
-
-/* ------------------------------------------------------------------ notifications */
 
 #notifications {
     position: absolute;
@@ -798,7 +771,6 @@ button {
     flex: 1;
 }
 
-/* each line takes its direction from its own text (Persian or English) */
 .toast h4,
 .toast p,
 #progress-label {
@@ -856,8 +828,6 @@ button {
 @keyframes shrink {
     to { transform: scaleX(0); }
 }
-
-/* ------------------------------------------------------------------ progress bar */
 
 #progress {
     position: absolute;
@@ -917,8 +887,6 @@ button {
 #progress-hint:empty {
     display: none;
 }
-
-/* ------------------------------------------------------------------ settings */
 
 #settings {
     position: fixed;

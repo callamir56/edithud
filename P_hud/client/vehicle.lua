@@ -1,9 +1,8 @@
--- Speedometer, fuel and seatbelt.
-
+--Create Team Dev Karimi
 local truthy, percent = HUD.truthy, HUD.percent
 
 local FUEL_RESOURCES = { 'ox_fuel', 'LegacyFuel', 'cdn-fuel', 'okokGasStation' }
--- motorcycles, bicycles, boats, helicopters, planes and trains have no belt
+
 local NO_BELT_CLASSES = { [8] = true, [13] = true, [14] = true, [15] = true, [16] = true, [21] = true }
 local BICYCLE_CLASS = 13
 
@@ -12,16 +11,11 @@ local vehicleClass = -1
 local fuelSource = 'native'
 local hasBelt = false
 local belted = false
-local signal = nil    -- 'left' or 'right' while a turn signal is on
-local signalOn = false -- blink phase of the car indicators
-
----------------------------------------------------------------------------
--- Seatbelt
----------------------------------------------------------------------------
+local signal = nil
+local signalOn = false
 
 local function applyWindscreen(ped)
-    -- ped config flag 32 = may fly through the windscreen
-    -- (needs `setr game_enableFlyThroughWindscreen true` in server.cfg)
+
     SetPedConfigFlag(ped, 32, not belted)
     if not belted then
         SetFlyThroughWindscreenParams(Config.Seatbelt.ejectSpeed / 3.6, 1.0, 17.0, 10.0)
@@ -37,16 +31,16 @@ local function setSeatbelt(state)
 end
 
 if Config.Seatbelt.enabled then
-    RegisterCommand('rshud_seatbelt', function()
+    RegisterCommand('P_hud_seatbelt', function()
         if truthy(IsPauseMenuActive()) then return end
         setSeatbelt(not belted)
     end, false)
-    RegisterKeyMapping('rshud_seatbelt', 'HUD: toggle seatbelt', 'keyboard', Config.Seatbelt.key)
+    RegisterKeyMapping('P_hud_seatbelt', 'HUD: toggle seatbelt', 'keyboard', Config.Seatbelt.key)
 
     CreateThread(function()
         while true do
             if belted and Config.Seatbelt.blockExit then
-                DisableControlAction(0, 75, true) -- exit vehicle
+                DisableControlAction(0, 75, true)
                 DisableControlAction(27, 75, true)
                 if truthy(IsDisabledControlJustPressed(0, 75)) then
                     HUD.notify('warning', L('seatbelt_exit'), 2500)
@@ -61,10 +55,6 @@ end
 
 exports('IsSeatbeltOn', function() return belted end)
 exports('SetSeatbelt', setSeatbelt)
-
----------------------------------------------------------------------------
--- Readings
----------------------------------------------------------------------------
 
 local function findFuelSource()
     if Config.FuelSystem ~= 'auto' then return Config.FuelSystem end
@@ -99,7 +89,7 @@ local function readDetails(veh)
 end
 
 local function readDashboard(veh, details)
-    local speed = GetEntitySpeed(veh) -- metres per second; the UI converts to km/h or mph
+    local speed = GetEntitySpeed(veh)
     local gear = GetVehicleCurrentGear(veh)
 
     local data = {
@@ -123,10 +113,6 @@ local function readDashboard(veh, details)
 
     return data
 end
-
----------------------------------------------------------------------------
--- Main loop
----------------------------------------------------------------------------
 
 local function enterVehicle(veh, ped)
     vehicle = veh
@@ -175,7 +161,6 @@ CreateThread(function()
             if belted and truthy(IsEntityDead(ped)) then belted = false end
 
             if HUD.visible then
-                -- the slower readings refresh about twice a second
                 if tick % 6 == 0 then
                     details = readDetails(vehicle)
                 end
@@ -190,10 +175,6 @@ CreateThread(function()
     end
 end)
 
----------------------------------------------------------------------------
--- Turn signals
----------------------------------------------------------------------------
-
 local function applySignalLights()
     if vehicle == 0 then return end
     SetVehicleIndicatorLights(vehicle, 0, signal == 'left' and signalOn)
@@ -203,10 +184,9 @@ end
 local function toggleSignal(side)
     if not Config.TurnSignals.enabled or vehicle == 0 or not HUD.loaded then return end
     if truthy(IsPauseMenuActive()) then return end
-    -- only the driver gets to signal
+
     if GetPedInVehicleSeat(vehicle, -1) ~= PlayerPedId() then return end
 
-    -- the same key again turns the signal off
     if signal == side then
         signal = nil
     else
@@ -217,10 +197,10 @@ local function toggleSignal(side)
 end
 
 if Config.TurnSignals.enabled then
-    RegisterCommand('rshud_signal_left', function() toggleSignal('left') end, false)
-    RegisterCommand('rshud_signal_right', function() toggleSignal('right') end, false)
-    RegisterKeyMapping('rshud_signal_left', 'HUD: left turn signal', 'keyboard', Config.TurnSignals.leftKey)
-    RegisterKeyMapping('rshud_signal_right', 'HUD: right turn signal', 'keyboard', Config.TurnSignals.rightKey)
+    RegisterCommand('P_hud_signal_left', function() toggleSignal('left') end, false)
+    RegisterCommand('P_hud_signal_right', function() toggleSignal('right') end, false)
+    RegisterKeyMapping('P_hud_signal_left', 'HUD: left turn signal', 'keyboard', Config.TurnSignals.leftKey)
+    RegisterKeyMapping('P_hud_signal_right', 'HUD: right turn signal', 'keyboard', Config.TurnSignals.rightKey)
 
     CreateThread(function()
         while true do

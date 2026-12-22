@@ -1,29 +1,21 @@
--- The map: radar visibility, the rounded square shape, where it sits on screen,
--- the street name bar above it, and hiding GTA's own HUD bits.
-
+--Create Team Dev Karimi
 local truthy = HUD.truthy
 
--- { posX, posY, sizeX, sizeY } for components aligned left / bottom
 local DEFAULT_LAYOUT = {
     minimap      = { -0.0045, 0.002, 0.150, 0.188888 },
     minimap_mask = { 0.020, 0.032, 0.111, 0.159 },
     minimap_blur = { -0.03, 0.022, 0.266, 0.237 },
 }
 
--- square map positions that are widely used in the FiveM community (credit: Dalrae)
 local SQUARE_LAYOUT = {
     minimap      = { 0.0, -0.047, 0.1638, 0.183 },
     minimap_mask = { 0.0, 0.0, 0.128, 0.20 },
     minimap_blur = { -0.01, 0.025, 0.262, 0.300 },
 }
 
--- how far the map is lifted to leave room for the status rings (screen height),
--- and how far the square map sits from the screen edge (screen width)
 local LIFT_SQUARE, LIFT_DEFAULT = 0.01, 0.055
 local INSET_SQUARE = 0.006
 
--- assets/minimap_mask.png cuts out the square map; the game stretches it over
--- minimap_blur. These are the edges of its rounded rectangle inside that image.
 local MASK = { width = 512, height = 396, left = 20, top = 63, right = 335, bottom = 300 }
 
 local DIRECTIONS = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
@@ -45,7 +37,6 @@ local function wideScreenOffset()
     return 0.0
 end
 
--- the game only re-reads the positions after the big map was opened
 local function refreshMinimap()
     SetBigmapActive(true, false)
     Wait(50)
@@ -57,7 +48,7 @@ function HUD.loadMinimap()
 
     if Config.Minimap.square then
         if not maskTxd then
-            maskTxd = ('rshud_map_%d'):format(GetGameTimer())
+            maskTxd = ('P_hud_map_%d'):format(GetGameTimer())
             CreateRuntimeTextureFromImage(CreateRuntimeTxd(maskTxd), 'mask', 'assets/minimap_mask.png')
         end
         AddReplaceTexture('platform:/textures/graphics', 'radarmasksm', maskTxd, 'mask')
@@ -91,29 +82,25 @@ local function round(value)
     return math.floor(value * 10000 + 0.5) / 10000
 end
 
--- Screen position of a point given in minimap component coordinates (left / bottom),
--- safe zone included.
 local function screenPosition(x, y)
-    SetScriptGfxAlign(76, 66) -- 'L', 'B'
+    SetScriptGfxAlign(76, 66)
     SetScriptGfxAlignParams(0.0, 0.0, 0.0, 0.0)
     local screenX, screenY = GetScriptGfxPosition(x, y)
     ResetScriptGfxAlign()
     return screenX, screenY
 end
 
--- Where the visible map is, as fractions of the screen. The page puts the street
--- bar above this rectangle and the status rings below it.
 function HUD.mapRect()
     local square = Config.Minimap.square
     local component = square and SQUARE_LAYOUT.minimap_blur or DEFAULT_LAYOUT.minimap
     local x = component[1] + wideScreenOffset() + (square and INSET_SQUARE or 0.0)
     local bottom = component[2] - (square and LIFT_SQUARE or LIFT_DEFAULT)
 
-    local left, top = screenPosition(x, bottom - component[4]) -- posY is the bottom edge
+    local left, top = screenPosition(x, bottom - component[4])
     local right, low = screenPosition(x + component[3], bottom)
     local width, height = right - left, low - top
 
-    if square then -- only the mask's rounded rectangle is visible
+    if square then
         left = left + width * MASK.left / MASK.width
         top = top + height * MASK.top / MASK.height
         width = width * (MASK.right - MASK.left) / MASK.width
@@ -131,22 +118,17 @@ end
 
 function HUD.updateRadar()
     if not HUD.loaded then return end
-    -- vi_radio hides the radar while its wheel is open and this loop runs
-    -- every 200 ms; without this check the map would blink back on screen.
+
     if HUD.radio.wheelOpen then
         DisplayRadar(false)
         return
     end
     local mode = Config.Minimap.show
     local show = HUD.visible and (mode == 'always' or (mode == 'vehicle' and HUD.inVehicle))
-    -- handcuff scripts (esx_policejob, ...) hide the map; don't bring it back
+
     if show and truthy(IsPedCuffed(PlayerPedId())) then show = false end
     DisplayRadar(show)
 end
-
----------------------------------------------------------------------------
--- Street name and direction
----------------------------------------------------------------------------
 
 local function readLocation(ped)
     local coords = GetEntityCoords(ped)
@@ -159,7 +141,6 @@ local function readLocation(ped)
     local zone = GetLabelText(GetNameOfZone(coords.x, coords.y, coords.z))
     if zone == 'NULL' then zone = '' end
 
-    -- GTA headings turn counter-clockwise: 0 = north, 90 = west
     local bearing = (360.0 - GetEntityHeading(ped)) % 360.0
 
     return {
@@ -181,22 +162,17 @@ CreateThread(function()
     end
 end)
 
----------------------------------------------------------------------------
--- GTA's own HUD
----------------------------------------------------------------------------
-
 CreateThread(function()
     local scaleform = RequestScaleformMovie('minimap')
     while not truthy(HasScaleformMovieLoaded(scaleform)) do Wait(100) end
 
     while true do
         if HUD.loaded and HUD.visible then
-            -- GTA's vehicle, area, vehicle class and street name popups
             HideHudComponentThisFrame(6)
             HideHudComponentThisFrame(7)
             HideHudComponentThisFrame(8)
             HideHudComponentThisFrame(9)
-            -- health and armour bars under the minimap (the HUD shows them itself)
+
             BeginScaleformMovieMethod(scaleform, 'SETUP_HEALTH_ARMOUR')
             ScaleformMovieMethodAddParamInt(3)
             EndScaleformMovieMethod()

@@ -1,21 +1,20 @@
--- Core: ESX session, settings, visibility and the player status rings.
-
+--Create Team Dev Karimi
 local ESX = exports['es_extended']:getSharedObject()
 
 HUD = {
-    loaded = false,       -- an ESX character is loaded
-    uiReady = false,      -- the NUI page has said hello
-    hidden = false,       -- hidden by /togglehud or an export
+    loaded = false,
+    uiReady = false,
+    hidden = false,
     settingsOpen = false,
     visible = false,
-    inVehicle = false,    -- kept up to date by client/vehicle.lua
-    radio = {},           -- vi_radio state, kept up to date by the handler below
-    needs = {},           -- hunger / thirst / drunk in percent
-    builtinNeeds = false, -- true once server/needs.lua sends hunger and thirst
+    inVehicle = false,
+    radio = {},
+    needs = {},
+    builtinNeeds = false,
     settings = nil,
 }
 
-local KVP_KEY = 'rs-hud:settings'
+local KVP_KEY = 'P_hud:settings'
 local sent = {}
 local radioActive = false
 local oxygenPeak = 10.0
@@ -25,7 +24,6 @@ function L(key)
     return strings[key] or Locales.en[key] or key
 end
 
--- BOOL natives can come back as true or 1
 function HUD.truthy(value)
     return value == true or value == 1
 end
@@ -42,7 +40,6 @@ function HUD.send(action, data)
     SendNUIMessage({ action = action, data = data or {} })
 end
 
--- Sends `data` only if it differs from the last message with the same action.
 function HUD.push(action, data)
     local last = sent[action]
     if last then
@@ -65,10 +62,6 @@ function HUD.resync()
     sent = {}
 end
 
----------------------------------------------------------------------------
--- Settings (saved per player with KVP)
----------------------------------------------------------------------------
-
 local function defaultSettings()
     local settings = {
         units = Config.Defaults.units == 'mph' and 'mph' or 'kmh',
@@ -84,7 +77,6 @@ local function defaultSettings()
     return settings
 end
 
--- Puts saved values over the defaults and drops anything malformed.
 local function mergeSettings(saved)
     local settings = defaultSettings()
     if type(saved) ~= 'table' then return settings end
@@ -113,7 +105,7 @@ end
 
 function HUD.openSettings()
     if not HUD.loaded or not HUD.uiReady or HUD.settingsOpen then return end
-    if HUD.radio.panelOpen then return end -- the radio panel has the mouse
+    if HUD.radio.panelOpen then return end
     HUD.settingsOpen = true
     SetNuiFocus(true, true)
     HUD.send('openSettings')
@@ -127,14 +119,10 @@ function HUD.closeSettings()
     HUD.updateVisibility()
 end
 
----------------------------------------------------------------------------
--- Visibility
----------------------------------------------------------------------------
-
 local function shouldShow()
     if not HUD.loaded then return false end
     if HUD.settingsOpen then return true end
-    if HUD.radio.panelOpen then return false end -- vi_radio's On Demand panel is up
+    if HUD.radio.panelOpen then return false end
     if HUD.hidden or truthy(IsPauseMenuActive()) or truthy(IsScreenFadedOut()) then return false end
     if Config.HideWhenInventoryOpen and LocalPlayer.state.invOpen then return false end
     return true
@@ -142,7 +130,7 @@ end
 
 function HUD.updateVisibility()
     HUD.visible = shouldShow()
-    -- the overlay (notifications, progress bar) only hides behind the pause menu
+
     HUD.push('visibility', { hud = HUD.visible, overlay = not truthy(IsPauseMenuActive()) })
 end
 
@@ -151,17 +139,13 @@ function HUD.setHidden(hidden)
     HUD.updateVisibility()
 end
 
----------------------------------------------------------------------------
--- Status rings
----------------------------------------------------------------------------
-
 local function readStatus()
     local ped, player = PlayerPedId(), PlayerId()
-    local proximity = LocalPlayer.state.proximity -- pma-voice
+    local proximity = LocalPlayer.state.proximity
 
     local status = {
         id = GetPlayerServerId(player),
-        -- peds die at 100 health; female peds max out at 175 instead of 200
+
         health = percent(GetEntityHealth(ped) - 100, GetEntityMaxHealth(ped) - 100),
         armor = percent(GetPedArmour(ped), 100),
         stamina = percent(100 - GetPlayerSprintStaminaRemaining(player), 100),
@@ -175,7 +159,7 @@ local function readStatus()
 
     if truthy(IsPedSwimmingUnderWater(ped)) then
         local remaining = GetPlayerUnderwaterTimeRemaining(player)
-        -- scuba gear raises the limit, so scale against the highest value seen
+
         oxygenPeak = math.max(oxygenPeak, remaining)
         status.oxygen = percent(remaining, oxygenPeak)
     end
@@ -185,7 +169,7 @@ end
 
 local function readLayout()
     local layout = HUD.mapRect()
-    -- percent of the screen kept free on each side
+
     layout.safe = math.floor((1.0 - GetSafeZoneSize()) * 5000 + 0.5) / 100
     return layout
 end
@@ -221,8 +205,6 @@ AddEventHandler('esx_status:onTick', function(statuses)
     end
 end)
 
--- esx_status with Config.Display = true shows its own bars again on load and after
--- the pause menu; hide them once it is done
 AddEventHandler('esx_status:setDisplay', function(value)
     if (tonumber(value) or 0) <= 0 then return end
     Wait(0)
@@ -233,12 +215,7 @@ AddEventHandler('pma-voice:radioActive', function(active)
     radioActive = truthy(active)
 end)
 
--- vi_radio pushes its state here whenever the wheel, the mute or On Demand
--- changes. This is the whole sync between the two resources: the minimap
--- stays hidden while the wheel is open (client/minimap.lua), the HUD hides
--- behind the On Demand panel, and the page dims the side panels a little
--- while the wheel is up instead of both UIs fighting for attention.
-AddEventHandler('rs-hud:radioState', function(state)
+local function onRadioState(state)
     if Config.RadioSync == false or type(state) ~= 'table' then return end
 
     HUD.radio = {
@@ -255,22 +232,22 @@ AddEventHandler('rs-hud:radioState', function(state)
     if HUD.uiReady then HUD.send('radioState', HUD.radio) end
     if HUD.updateRadar then HUD.updateRadar() end
     HUD.updateVisibility()
-end)
+end
 
--- vi_radio asks for this before it takes the mouse for its own panel, so the
--- two NUI focuses never collide.
-AddEventHandler('rs-hud:closeSettings', function()
+AddEventHandler('P_hud:radioState', onRadioState)
+AddEventHandler('rs-hud:radioState', onRadioState)
+
+local function onCloseSettings()
     if HUD.settingsOpen then HUD.closeSettings() end
-end)
+end
 
----------------------------------------------------------------------------
--- ESX session
----------------------------------------------------------------------------
+AddEventHandler('P_hud:closeSettings', onCloseSettings)
+AddEventHandler('rs-hud:closeSettings', onCloseSettings)
 
 local function onLoaded()
     HUD.loaded = true
     HUD.resync()
-    TriggerEvent('esx_status:setDisplay', 0.0) -- hide esx_status' own bars
+    TriggerEvent('esx_status:setDisplay', 0.0)
     HUD.loadMinimap()
 end
 
@@ -288,14 +265,9 @@ RegisterNetEvent('esx:onPlayerLogout', function()
     DisplayRadar(false)
 end)
 
--- resource restarted while already playing
 CreateThread(function()
     if ESX.IsPlayerLoaded() then onLoaded() end
 end)
-
----------------------------------------------------------------------------
--- NUI
----------------------------------------------------------------------------
 
 RegisterNUICallback('uiReady', function(_, cb)
     cb('ok')
@@ -329,10 +301,6 @@ RegisterNUICallback('closeSettings', function(_, cb)
     cb('ok')
 end)
 
----------------------------------------------------------------------------
--- Commands, events and exports
----------------------------------------------------------------------------
-
 RegisterCommand(Config.SettingsCommand, function()
     HUD.openSettings()
 end, false)
@@ -341,12 +309,13 @@ RegisterCommand(Config.ToggleCommand, function()
     HUD.setHidden(not HUD.hidden)
 end, false)
 
--- TriggerClientEvent('rs-hud:toggle', source, false)
-RegisterNetEvent('rs-hud:toggle', function(show)
+local function onToggle(show)
     HUD.setHidden(show == false)
-end)
+end
 
--- exports['rs-hud']:ToggleHud(false); without an argument it flips
+RegisterNetEvent('P_hud:toggle', onToggle)
+RegisterNetEvent('rs-hud:toggle', onToggle)
+
 exports('ToggleHud', function(show)
     if show == nil then show = HUD.hidden end
     HUD.setHidden(not show)

@@ -1,7 +1,4 @@
--- Built-in hunger and thirst, client side. server/needs.lua keeps the values; this
--- file shows them, answers the esx_status client events so other scripts keep
--- working, plays the eating animation and hurts a starving player.
-
+--Create Team Dev Karimi
 if not Config.Needs.enabled then return end
 
 local ESX = exports['es_extended']:getSharedObject()
@@ -9,7 +6,6 @@ local truthy = HUD.truthy
 
 local NAMES = { hunger = true, thirst = true }
 
--- left hand bone and the prop positions for eating and drinking
 local EAT = {
     animation = { dict = 'mp_player_inteat@burger', lib = 'mp_player_int_eat_burger_fp', flag = 49 },
     prop = { model = 'prop_cs_burger_01', bone = 18905,
@@ -21,18 +17,18 @@ local DRINK = {
              coords = { x = 0.12, y = 0.028, z = 0.001 }, rotation = { x = 10.0, y = 175.0, z = 0.0 } },
 }
 
-local values = nil -- { hunger, thirst } from 0 to 1000000, once the server sends them
+local values = nil
 
-RegisterNetEvent('rs-hud:needs:update', function(hunger, thirst)
+RegisterNetEvent('P_hud:needs:update', function(hunger, thirst)
     values = { hunger = hunger, thirst = thirst }
     HUD.builtinNeeds = true
-    -- rounded up, so a ring only shows 0% when it is really empty
+
     HUD.needs.hunger = math.ceil(hunger / 10000 - 0.001)
     HUD.needs.thirst = math.ceil(thirst / 10000 - 0.001)
 end)
 
 local function request()
-    TriggerServerEvent('rs-hud:needs:request')
+    TriggerServerEvent('P_hud:needs:request')
 end
 
 RegisterNetEvent('esx:playerLoaded', request)
@@ -42,16 +38,12 @@ RegisterNetEvent('esx:onPlayerLogout', function()
 end)
 
 CreateThread(function()
-    if ESX.IsPlayerLoaded() then request() end -- resource restarted mid-session
+    if ESX.IsPlayerLoaded() then request() end
 end)
-
----------------------------------------------------------------------------
--- esx_status / esx_basicneeds client events
----------------------------------------------------------------------------
 
 local function change(name, value, absolute)
     if values and NAMES[name] and type(value) == 'number' then
-        TriggerServerEvent('rs-hud:needs:change', name, value, absolute)
+        TriggerServerEvent('P_hud:needs:change', name, value, absolute)
     end
 end
 
@@ -85,9 +77,8 @@ local function healPed()
     SetEntityHealth(ped, GetEntityMaxHealth(ped))
 end
 
-RegisterNetEvent('rs-hud:needs:heal', healPed)
+RegisterNetEvent('P_hud:needs:heal', healPed)
 
--- sent by death and admin scripts; if esx_basicneeds runs, it handles these itself
 AddEventHandler('esx_basicneeds:resetStatus', function()
     if GetResourceState('esx_basicneeds') == 'started' then return end
     change('hunger', 500000, true)
@@ -101,18 +92,14 @@ RegisterNetEvent('esx_basicneeds:healPlayer', function()
     healPed()
 end)
 
----------------------------------------------------------------------------
--- Eating and drinking (items from Config.Needs.items)
----------------------------------------------------------------------------
-
-RegisterNetEvent('rs-hud:needs:consume', function(name)
+RegisterNetEvent('P_hud:needs:consume', function(name)
     local item = Config.Needs.items[name]
     if not item then return end
     local drink = (item.thirst or 0) > (item.hunger or 0)
     local preset = drink and DRINK or EAT
 
     local function report(finished)
-        TriggerServerEvent('rs-hud:needs:consumed', name, finished)
+        TriggerServerEvent('P_hud:needs:consumed', name, finished)
     end
 
     local started = HUD.progress(L(drink and 'drinking' or 'eating'), item.usetime or 2500, {
@@ -125,13 +112,8 @@ RegisterNetEvent('rs-hud:needs:consume', function(name)
     if not started then report(false) end
 end)
 
----------------------------------------------------------------------------
--- Starving, warnings and respawn
----------------------------------------------------------------------------
-
 local regenOff = false
 
--- es_extended can switch health regeneration off; restore whatever it chose
 local function defaultRegen()
     local ok, disabled = pcall(function() return ESX.GetConfig('DisableHealthRegeneration') end)
     return (ok and disabled) and 0.0 or 1.0
@@ -147,7 +129,6 @@ CreateThread(function()
     local stages, warnedAt = {}, {}
     local lastHit, wasDead = nil, false
 
-    -- a warning when a need gets low, and every minute while it is empty
     local function warn(name, now)
         local percent = values[name] / 10000
         local stage = percent <= 0 and 2 or (percent <= Config.Needs.warnPercent and 1 or 0)
@@ -165,7 +146,7 @@ CreateThread(function()
 
         if HUD.loaded and values then
             local dead = truthy(IsPedDeadOrDying(ped, true)) or LocalPlayer.state.isDead == true
-            if wasDead and not dead then TriggerServerEvent('rs-hud:needs:respawn') end
+            if wasDead and not dead then TriggerServerEvent('P_hud:needs:respawn') end
             wasDead = dead
 
             if not dead then
@@ -177,11 +158,10 @@ CreateThread(function()
         end
 
         if starving then
-            -- otherwise GTA heals part of it back
             SetPlayerHealthRechargeMultiplier(PlayerId(), 0.0)
             regenOff = true
             local now = GetGameTimer()
-            lastHit = lastHit or now -- the first hit comes after one interval
+            lastHit = lastHit or now
             if now - lastHit >= Config.Needs.damage.interval * 1000 then
                 SetEntityHealth(ped, math.max(0, GetEntityHealth(ped) - Config.Needs.damage.amount))
                 lastHit = now

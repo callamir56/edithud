@@ -1,8 +1,8 @@
 <div dir="rtl">
 
-# rs-hud
+# P_hud
 
-یک HUD برای **ESX Legacy** که از صفر نوشته شده است:
+ساخته‌ی **Team Dev Karimi** — یک HUD برای **ESX Legacy**:
 
 - وضعیت بازیکن: جان، زره، گرسنگی، تشنگی، استقامت، اکسیژن، الکل و **میکروفن زنده** (وقتی حرف می‌زنید پر می‌شود، وقتی صدا نمی‌فرستید خالی است)
 - **ردیف گنگ** زیر شغل، در همان کارت بالای سمت راست: آیکون ماسک، نام گنگ و درجه
@@ -16,18 +16,18 @@
 
 ## نصب
 
-۱. پوشه‌ی `rs-hud` را داخل `resources` سرور کپی کنید. اسم پوشه همان `rs-hud` بماند.
+۱. پوشه‌ی `P_hud` را داخل `resources` سرور کپی کنید. اسم پوشه همان `P_hud` بماند.
 
 ۲. HUDهای دیگر (مثل `esx_hud`) را حذف کنید.
 
-۳. `esx_status` و `esx_basicneeds` را خاموش کنید، چون گرسنگی و تشنگی را خود rs-hud انجام می‌دهد. اگر `server.cfg` کل یک پوشه را با یک خط روشن می‌کند (مثل `ensure [esx_addons]`)، پوشه‌ی این دو را از `resources` بیرون ببرید.
+۳. `esx_status` و `esx_basicneeds` را خاموش کنید، چون گرسنگی و تشنگی را خود P_hud انجام می‌دهد. اگر `server.cfg` کل یک پوشه را با یک خط روشن می‌کند (مثل `ensure [esx_addons]`)، پوشه‌ی این دو را از `resources` بیرون ببرید.
 
 ۴. در `server.cfg`، بعد از `es_extended` (و `ox_inventory` و `pma-voice` اگر دارید):
 
 <div dir="ltr">
 
 ```cfg
-ensure rs-hud
+ensure P_hud
 # needed to fly through the windscreen without a seatbelt
 setr game_enableFlyThroughWindscreen true
 ```
@@ -76,8 +76,8 @@ setr game_enableFlyThroughWindscreen true
 <div dir="ltr">
 
 ```lua
-TriggerClientEvent('rs-hud:setGang', playerId, 'Marabunta Grande') -- اسم یا لیبل گنگ
-TriggerClientEvent('rs-hud:setGang', playerId)                     -- دیگر گنگ ندارد
+TriggerClientEvent('P_hud:setGang', playerId, 'Marabunta Grande') -- اسم یا لیبل گنگ
+TriggerClientEvent('P_hud:setGang', playerId)                     -- دیگر گنگ ندارد
 ```
 
 </div>
@@ -98,7 +98,7 @@ TriggerClientEvent('rs-hud:setGang', playerId)                     -- دیگر �
 
 - `Config.Minimap.show`: مقدار `'always'` (همیشه)، `'vehicle'` (فقط در ماشین) یا `'never'`.
 - اگر نام خیابان یا حلقه‌ها در صفحه‌ی شما دقیقاً کنار مپ نبودند، `Config.Minimap.nudge` را کمی تغییر دهید.
-- وقتی بازیکن دستبند دارد، مپ مخفی می‌شود. اگر اسکریپت دیگری باید مپ و HUD را مخفی کند، از `exports['rs-hud']:ToggleHud(false)` استفاده کند.
+- وقتی بازیکن دستبند دارد، مپ مخفی می‌شود. اگر اسکریپت دیگری باید مپ و HUD را مخفی کند، از `exports['P_hud']:ToggleHud(false)` استفاده کند.
 
 ## کلیدها و دستورها
 
@@ -114,26 +114,33 @@ TriggerClientEvent('rs-hud:setGang', playerId)                     -- دیگر �
 
 بازیکن می‌تواند کلیدها را از تنظیمات GTA، بخش Key Bindings و سپس FiveM عوض کند.
 
+## نام ریسورس و رویدادها
+
+- اسم ریسورس `P_hud` است؛ اکسپورت‌ها با همین اسم صدا زده می‌شوند: `exports['P_hud']:Notify(...)`.
+- رویدادها هم با پیشوند `P_hud:` هستند: `P_hud:notify`، `P_hud:toggle`، `P_hud:setGang`، `P_hud:radioState`، `P_hud:closeSettings`.
+- برای این‌که اسکریپت‌های قدیمی و `vi_radio` نشکنند، همان رویدادها با پیشوند قدیمی `rs-hud:` هم شنیده می‌شوند.
+- تنها جایی که باید دستی عوض شود، اگر `vi_radio` دارید: در `vi_radio/client.lua` خط `exports['rs-hud']:Notify(...)` را به `exports['P_hud']:Notify(...)` تغییر دهید (بدون این تغییر، اعلان‌های رادیو به‌جای HUD با استایل خود بازی می‌آیند).
+
 ## برای اسکریپت‌نویس‌ها
 
 <div dir="ltr">
 
 ```lua
 -- client
-exports['rs-hud']:Notify('success', 'ذخیره شد', 5000, 'گاراژ')  -- success / error / info / warning
+exports['P_hud']:Notify('success', 'ذخیره شد', 5000, 'گاراژ')  -- success / error / info / warning
 
-exports['rs-hud']:Progressbar('در حال تعمیر', 5000, {
+exports['P_hud']:Progressbar('در حال تعمیر', 5000, {
     FreezePlayer = true,
     animation = { type = 'anim', dict = 'mini@repair', lib = 'fixing_a_ped' },
     onFinish = function() end,
     onCancel = function() end,
 })
 
-exports['rs-hud']:ToggleHud(false)
-local belted = exports['rs-hud']:IsSeatbeltOn()
+exports['P_hud']:ToggleHud(false)
+local belted = exports['P_hud']:IsSeatbeltOn()
 
 -- server
-TriggerClientEvent('rs-hud:notify', source, 'error', 'پول کافی ندارید', 5000)
+TriggerClientEvent('P_hud:notify', source, 'error', 'پول کافی ندارید', 5000)
 
 -- hunger / thirst, same events as esx_status (1000000 = 100%)
 TriggerEvent('esx_status:add', source, 'hunger', 200000)

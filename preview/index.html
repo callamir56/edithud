@@ -1,13 +1,14 @@
+<!--Create Team Dev Karimi-->
 <!DOCTYPE html>
 <html lang="fa">
 <head>
 <meta charset="utf-8">
-<title>rs-hud preview</title>
+<title>P_hud preview</title>
 <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d12; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d12; }
     body {
         font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
-        /* a stand-in for the game behind the HUD */
+
         background:
             radial-gradient(120% 90% at 20% 10%, rgba(90, 110, 160, 0.35), transparent 60%),
             radial-gradient(90% 70% at 85% 80%, rgba(200, 120, 70, 0.28), transparent 60%),
@@ -31,7 +32,7 @@
 </style>
 </head>
 <body>
-<iframe id="hud" src="../rs-hud/html/index.html"></iframe>
+<iframe id="hud" src="../P_hud/html/index.html"></iframe>
 
 <div id="panel" dir="rtl">
     <span>پیش‌نمایش زنده</span>
@@ -99,7 +100,7 @@ function tick() {
     });
     send('weapon', { show: false });
     demo.t += 0.25;
-    const speed = demo.driving ? 14 + 9 * Math.sin(demo.t / 6) : 0; // m/s
+    const speed = demo.driving ? 14 + 9 * Math.sin(demo.t / 6) : 0;
     const gear = Math.max(1, Math.min(6, Math.round(speed / 4)));
     send('vehicle', demo.driving
         ? {

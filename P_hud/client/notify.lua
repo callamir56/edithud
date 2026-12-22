@@ -1,5 +1,4 @@
--- Notifications and progress bar.
-
+--Create Team Dev Karimi
 local truthy = HUD.truthy
 
 local TYPES = {
@@ -7,17 +6,13 @@ local TYPES = {
     inform = 'info', primary = 'info',
 }
 
-local pending = {} -- notifications sent before the NUI page was ready
+local pending = {}
 local progress = nil
-
----------------------------------------------------------------------------
--- Notifications
----------------------------------------------------------------------------
 
 local function notify(kind, message, duration, title)
     if message == nil then return end
     duration = tonumber(duration) or 5000
-    if duration > 0 and duration < 100 then duration = duration * 1000 end -- accept seconds too
+    if duration > 0 and duration < 100 then duration = duration * 1000 end
 
     local data = {
         type = TYPES[kind] or 'info',
@@ -39,10 +34,6 @@ function HUD.flushNotifications()
     for i = 1, #pending do HUD.send('notify', pending[i]) end
     pending = {}
 end
-
----------------------------------------------------------------------------
--- Progress bar
----------------------------------------------------------------------------
 
 local function finishProgress(completed)
     local current = progress
@@ -96,10 +87,6 @@ local function attachProp(current, prop)
     SetModelAsNoLongerNeeded(model)
 end
 
--- Same arguments as esx_progressbar:
---   message, length in ms, { animation = { type, dict, lib, Scenario }, FreezePlayer, onFinish, onCancel }
--- plus optional prop = { model, bone, coords, rotation } and canCancel = false.
--- Returns false if another progress bar is running.
 local function startProgress(message, length, options)
     if progress then return false end
     options = options or {}
@@ -141,26 +128,21 @@ local function cancelProgress()
     finishProgress(false)
 end
 
-RegisterCommand('rshud_cancel', function()
+RegisterCommand('P_hud_cancel', function()
     if progress and progress.canCancel then cancelProgress() end
 end, false)
-RegisterKeyMapping('rshud_cancel', 'HUD: cancel progress bar', 'keyboard', Config.ProgressCancelKey)
+RegisterKeyMapping('P_hud_cancel', 'HUD: cancel progress bar', 'keyboard', Config.ProgressCancelKey)
 
----------------------------------------------------------------------------
--- Exports and events
----------------------------------------------------------------------------
-
--- exports['rs-hud']:Notify('success', 'Saved', 5000, 'Title')
 exports('Notify', notify)
 exports('Progressbar', startProgress)
 exports('CancelProgressbar', cancelProgress)
 exports('IsProgressActive', function() return progress ~= nil end)
 
--- TriggerClientEvent('rs-hud:notify', source, 'success', 'Saved', 5000, 'Title')
+RegisterNetEvent('P_hud:notify', notify)
 RegisterNetEvent('rs-hud:notify', notify)
 
 AddEventHandler('onResourceStop', function(stopping)
     if stopping == GetCurrentResourceName() then
-        cancelProgress() -- never leave the player frozen
+        cancelProgress()
     end
 end)

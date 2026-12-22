@@ -1,20 +1,21 @@
+//Create Team Dev Karimi
 (() => {
     'use strict';
 
     const inGame = typeof window.GetParentResourceName === 'function';
-    const RESOURCE = inGame ? window.GetParentResourceName() : 'rs-hud';
+    const RESOURCE = inGame ? window.GetParentResourceName() : 'P_hud';
     const $ = (selector) => document.querySelector(selector);
 
     const STATS = [
         ['voice', 'mic'], ['health', 'heart'], ['armor', 'shield'], ['hunger', 'utensils'],
         ['thirst', 'droplet'], ['stamina', 'zap'], ['oxygen', 'bubbles'], ['drunk', 'wine'],
     ];
-    // these rings use a picture, img/icons/<name>.png, instead of a line icon
+
     const STAT_IMAGES = ['health', 'hunger', 'thirst', 'stamina'];
     const LOW_ONLY = ['health', 'hunger', 'thirst'];
     const COLOR_KEYS = ['accent', 'health', 'armor', 'hunger', 'thirst', 'stamina', 'oxygen', 'drunk', 'voice'];
     const TOAST_ICONS = { success: 'circle-check', error: 'circle-x', info: 'info', warning: 'triangle-alert' };
-    // GTA text colour codes such as ~r~ (ESX scripts use them a lot)
+
     const GTA_COLORS = {
         r: '#ff6b78', g: '#4ade80', b: '#60a5fa', y: '#facc15', p: '#c084fc',
         o: '#fb923c', c: '#a1a1aa', m: '#71717a', u: '#52525b', w: '#ffffff',
@@ -57,8 +58,6 @@
         element.innerHTML = `<svg viewBox="0 0 24 24">${window.ICONS[name]}</svg>`;
     }
 
-    /* ---------------------------------------------------------- static parts */
-
     document.querySelectorAll('[data-icon]').forEach((el) => setIcon(el, el.dataset.icon));
 
     const rings = {};
@@ -78,7 +77,7 @@
             img.alt = '';
             icon.classList.add('image');
             icon.appendChild(img);
-            // fall back to the line icon if the picture is missing
+
             img.addEventListener('error', () => {
                 icon.classList.remove('image');
                 setIcon(icon, iconName);
@@ -90,8 +89,6 @@
         rings[key] = { el, value: el.querySelector('.value'), icon: el.querySelector('.icon'), iconName };
     }
 
-    /* the dial: one open arc from the lower left, over the top, to the lower right.
-       Degrees are screen angles: 0 points right, 90 points down. */
     const DIAL = { cx: 100, cy: 100, r: 82, from: 170, to: 370 };
     const REDLINE = 0.86;
     const SVG = 'http://www.w3.org/2000/svg';
@@ -102,7 +99,6 @@
         DIAL.cy + Math.sin(angle * RAD) * radius,
     ];
 
-    // a single arc from `from` to `to`, drawn the short way round
     const dialPath = (() => {
         const [x1, y1] = dialPoint(DIAL.from, DIAL.r);
         const [x2, y2] = dialPoint(DIAL.to, DIAL.r);
@@ -113,7 +109,6 @@
 
     for (const id of ['#rpm-track', '#rpm-redline', '#rpm-value']) $(id).setAttribute('d', dialPath);
 
-    // 4 small ticks per number, numbers 1..8
     const STEPS = 32;
     for (let i = 0; i <= STEPS; i++) {
         const ratio = i / STEPS;
@@ -153,8 +148,6 @@
         $('#colors').appendChild(label);
     }
 
-    /* ---------------------------------------------------------- rendering */
-
     function renderStatus() {
         const status = state.status;
         if (!status) return;
@@ -169,7 +162,6 @@
             if (show && state.hideIdle && key === 'stamina') show = value < 100;
             if (show && lowOnly && LOW_ONLY.includes(key)) show = value <= state.lowThreshold;
 
-            // the voice ring is a live microphone: full while you transmit, empty while you don't
             if (key === 'voice') {
                 ring.el.classList.toggle('hidden', !show);
                 if (!show) continue;
@@ -177,7 +169,7 @@
                 const talking = Boolean(status.talking || status.radio);
                 ring.el.classList.toggle('talking', talking);
                 ring.value.style.strokeDasharray = `${talking ? 100 : 0} 100`;
-                ring.value.style.opacity = ''; // the stylesheet hides the empty arc
+                ring.value.style.opacity = '';
 
                 const voiceIcon = status.radio ? 'radio' : 'mic';
                 if (ring.iconName !== voiceIcon) {
@@ -195,7 +187,6 @@
             ring.el.classList.toggle('low', (LOW_ONLY.includes(key) || key === 'oxygen') && value <= 15);
         }
 
-        // a full row reaches from one edge of the map to the other; a few rings stay together
         $('#dock').classList.toggle('spread', shown >= 6);
 
         $('#card-id').textContent = status.id ? `ID ${status.id}` : '';
@@ -220,7 +211,6 @@
         $('#gear').textContent = vehicle.bicycle ? '' : vehicle.gear;
         $('#rpm-value').style.strokeDasharray = `${Math.max(0, Math.min(100, (vehicle.rpm || 0) * 100))} 100`;
 
-        // fuel is an icon now: amber, red when it is nearly empty
         const hasFuel = vehicle.fuel !== undefined && vehicle.fuel !== null;
         setIndicator('#ind-fuel', !hasFuel ? '' : (vehicle.fuel <= 15 ? 'bad' : 'warn'), !hasFuel);
 
@@ -240,7 +230,6 @@
         const belt = vehicle.belt ? 'ok' : (vehicle.beltWarn ? 'bad blink' : 'warn');
         setIndicator('#ind-belt', noBelt ? '' : belt, noBelt);
 
-        // turn signals, blinking on their own in css
         $('#turn-left').classList.toggle('on', vehicle.signal === 'left');
         $('#turn-right').classList.toggle('on', vehicle.signal === 'right');
         $('#indicators').classList.toggle('turning', Boolean(vehicle.signal));
@@ -266,7 +255,6 @@
         if (show) row.querySelector('.value').textContent = value;
     }
 
-    // the picture and the label at the start of an info row (job row wears the mask in a gang)
     function setRowFace(row, image, labelKey) {
         if (row.dataset.face === labelKey) return;
         row.dataset.face = labelKey;
@@ -283,8 +271,6 @@
         setRow('#info-job', !info.job ? undefined
             : (info.grade && info.grade !== info.job ? `${info.job} · ${info.grade}` : info.job));
 
-        // gangs are jobs on most ESX servers: the job row gets the mask, so the gang
-        // is not written twice. A gang that is separate gets its own row under the job.
         const gangOn = Boolean(state.settings && state.settings.gang);
         const maskOnJob = gangOn && Boolean(info.jobGang) && !info.gang;
         setRowFace($('#info-job'), maskOnJob ? 'img/icons/gang.png' : 'img/icons/job.png', maskOnJob ? 'gang' : 'job');
@@ -312,7 +298,7 @@
         const src = weapon.image || '';
         if (image.dataset.src !== src) {
             image.dataset.src = src;
-            // the crosshair shows until the picture has loaded, or if there is none
+
             $('#weapon-art').classList.add('no-image');
             if (src) image.src = src;
             else image.removeAttribute('src');
@@ -322,7 +308,6 @@
     $('#weapon-image').addEventListener('load', () => $('#weapon-art').classList.remove('no-image'));
     $('#weapon-image').addEventListener('error', () => $('#weapon-art').classList.add('no-image'));
 
-    // if img/icons/gang.png is missing the gang row falls back to a line icon
     $('#info-gang-image').addEventListener('error', () => {
         const tile = $('#info-gang .info-icon');
         const icon = document.createElement('span');
@@ -347,11 +332,10 @@
         const img = document.createElement('img');
         img.addEventListener('error', emblem);
         img.src = server.logo;
-        logo.classList.add('image'); // a picture needs no coloured tile behind it
+        logo.classList.add('image');
         logo.replaceChildren(img);
     }
 
-    // vi_radio wheel open: the page only dims the side panels (see style.css)
     function applyRadioState() {
         $('#hud').classList.toggle('radio-open', Boolean(state.radio && state.radio.wheelOpen));
     }
@@ -370,8 +354,6 @@
         renderInfo();
         renderWeapon();
     }
-
-    /* ---------------------------------------------------------- notifications */
 
     function richText(target, text) {
         target.textContent = '';
@@ -392,7 +374,6 @@
                 else if (GTA_COLORS[name]) color = GTA_COLORS[name];
                 else if (name === 'input_context' || name === 'input_pickup') target.append('[E]');
             } else {
-                // text nodes only, so messages can never inject HTML
                 const span = document.createElement('span');
                 span.textContent = token;
                 if (color) span.style.color = color;
@@ -433,8 +414,6 @@
         }, duration);
     }
 
-    /* ---------------------------------------------------------- progress bar */
-
     let progressFrame = 0;
     let progressHide = 0;
 
@@ -466,11 +445,8 @@
         progressHide = setTimeout(() => $('#progress').classList.add('hidden'), cancelled ? 450 : 200);
     }
 
-    /* ---------------------------------------------------------- sounds */
-
     let audio = null;
 
-    // seatbelt clicks are synthesised, so no audio files are needed
     function playSound(name) {
         const notes = name === 'buckle' ? [900, 1400] : [700, 480];
         audio = audio || new AudioContext();
@@ -489,8 +465,6 @@
             oscillator.stop(start + 0.06);
         });
     }
-
-    /* ---------------------------------------------------------- settings panel */
 
     function fillSettings() {
         const settings = state.settings;
@@ -525,7 +499,6 @@
         save();
     });
 
-    // live preview while dragging in the colour picker
     $('#settings').addEventListener('input', (event) => {
         const input = event.target;
         if (!input.dataset.color) return;
@@ -554,8 +527,6 @@
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !$('#settings').classList.contains('hidden')) userClose();
     });
-
-    /* ---------------------------------------------------------- messages */
 
     const handlers = {
         init(data) {
@@ -633,7 +604,6 @@
         if (Object.prototype.hasOwnProperty.call(handlers, action)) handlers[action](data || {});
     });
 
-    // notifications start right below the server card and info panel, whatever their height
     function measureSide() {
         const side = $('#side');
         document.documentElement.style.setProperty('--side-end', `${side.offsetTop + side.offsetHeight}px`);
@@ -642,12 +612,10 @@
     if (typeof window.ResizeObserver === 'function') {
         new window.ResizeObserver(measureSide).observe($('#side'));
     } else {
-        // very old embedded browsers: fall back to measuring after every update
         measureSide();
         setInterval(measureSide, 1000);
     }
 
-    // keep saying hello until the client script answers with "init"
     (function hello() {
         if (initialised) return;
         post('uiReady');

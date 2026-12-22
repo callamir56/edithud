@@ -1,28 +1,21 @@
--- Built-in hunger and thirst, server side.
---
--- Values run from 0 to 1,000,000 (the scale esx_status and ox_inventory use) and are
--- saved in the character's ESX metadata, so no database changes are needed.
--- The esx_status server events are answered here, so ox_inventory food, admin tools
--- and death scripts work without esx_status.
-
+--Create Team Dev Karimi
 if not Config.Needs.enabled then return end
 
 local ESX = exports['es_extended']:getSharedObject()
 
 local MAX = 1000000
-local META = 'rshud_needs'
-local TICK = 10 -- seconds between updates
+local META = 'P_hud_needs'
+local TICK = 10
 local NAMES = { 'hunger', 'thirst' }
 
-local players = {} -- [source] = { hunger = n, thirst = n }
-local using = {}   -- [source] = { name, at } while an item from Config.Needs.items is used
+local players = {}
+local using = {}
 
 local function locale(key)
     local strings = Locales[Config.Locale] or Locales.en
     return strings[key] or Locales.en[key] or key
 end
 
--- a running esx_status does the job instead (rs-hud's stand-in in bridge/ does not count)
 local function active()
     local state = GetResourceState('esx_status')
     if state ~= 'started' and state ~= 'starting' then return true end
@@ -34,12 +27,12 @@ local function clamp(value)
 end
 
 local function isNumber(value)
-    return type(value) == 'number' and value == value -- rejects NaN
+    return type(value) == 'number' and value == value
 end
 
 local function sync(src)
     local values = players[src]
-    TriggerClientEvent('rs-hud:needs:update', src, values.hunger, values.thirst)
+    TriggerClientEvent('P_hud:needs:update', src, values.hunger, values.thirst)
 end
 
 local function save(src)
@@ -74,12 +67,8 @@ end
 local function refill(src)
     change(src, 'hunger', MAX, true)
     change(src, 'thirst', MAX, true)
-    TriggerClientEvent('rs-hud:needs:heal', src)
+    TriggerClientEvent('P_hud:needs:heal', src)
 end
-
----------------------------------------------------------------------------
--- Session
----------------------------------------------------------------------------
 
 AddEventHandler('esx:playerLoaded', function(src, xPlayer)
     if active() then loadPlayer(src, xPlayer) end
@@ -90,18 +79,17 @@ AddEventHandler('esx:playerDropped', function(src)
     players[src], using[src] = nil, nil
 end)
 
-RegisterNetEvent('rs-hud:needs:request', function()
+RegisterNetEvent('P_hud:needs:request', function()
     local src = source
     if not active() then return end
     if players[src] then sync(src) else loadPlayer(src) end
 end)
 
--- the client passes on esx_status client events (same trust level as esx_status)
-RegisterNetEvent('rs-hud:needs:change', function(name, value, absolute)
+RegisterNetEvent('P_hud:needs:change', function(name, value, absolute)
     change(source, name, value, absolute == true)
 end)
 
-RegisterNetEvent('rs-hud:needs:respawn', function()
+RegisterNetEvent('P_hud:needs:respawn', function()
     local src = source
     local values = players[src]
     if not values then return end
@@ -110,10 +98,6 @@ RegisterNetEvent('rs-hud:needs:respawn', function()
         if values[name] < floor then change(src, name, floor, true) end
     end
 end)
-
----------------------------------------------------------------------------
--- esx_status server events (ox_inventory, admin menus, death scripts)
----------------------------------------------------------------------------
 
 AddEventHandler('esx_status:add', function(src, name, value)
     change(tonumber(src), name, value)
@@ -143,21 +127,15 @@ AddEventHandler('txAdmin:events:healedPlayer', function(data)
     end
 end)
 
----------------------------------------------------------------------------
--- Items from Config.Needs.items
--- (items with client.status in ox_inventory are handled by ox_inventory itself)
----------------------------------------------------------------------------
-
--- the client plays the animation first; the item is taken when it finishes
 local function useItem(src, name)
     if not players[src] or not active() then return end
     local current = using[src]
     if current and GetGameTimer() - current.at < 30000 then return end
     using[src] = { name = name, at = GetGameTimer() }
-    TriggerClientEvent('rs-hud:needs:consume', src, name)
+    TriggerClientEvent('P_hud:needs:consume', src, name)
 end
 
-RegisterNetEvent('rs-hud:needs:consumed', function(name, finished)
+RegisterNetEvent('P_hud:needs:consumed', function(name, finished)
     local src = source
     local current = using[src]
     if not current or current.name ~= name then return end
@@ -174,14 +152,10 @@ RegisterNetEvent('rs-hud:needs:consumed', function(name, finished)
     if item.thirst then change(src, 'thirst', item.thirst) end
 end)
 
----------------------------------------------------------------------------
--- Start up and decay
----------------------------------------------------------------------------
-
 CreateThread(function()
-    Wait(1000) -- every resource in server.cfg has started by now
+    Wait(1000)
     if not active() then
-        print('^3[rs-hud] esx_status is running, so the built-in hunger and thirst are off. To use them, '
+        print('^3[P_hud] esx_status is running, so the built-in hunger and thirst are off. To use them, '
             .. 'remove "ensure esx_status" and "ensure esx_basicneeds" from server.cfg.^0')
         return
     end
@@ -190,12 +164,10 @@ CreateThread(function()
         ESX.RegisterUsableItem(name, function(src) useItem(src, name) end)
     end
 
-    -- players already online (the resource was restarted)
     for _, xPlayer in pairs(ESX.GetExtendedPlayers()) do
         loadPlayer(xPlayer.source, xPlayer)
     end
 
-    -- esx_basicneeds brings its own /heal; without it, provide one
     if GetResourceState('esx_basicneeds') ~= 'started' then
         ESX.RegisterCommand('heal', 'admin', function(xPlayer, args, showError)
             local target = tonumber(args.playerId) or (xPlayer and xPlayer.source)
