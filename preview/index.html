@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>rs-hud preview</title>
+<style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d12; }
+    body {
+        font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+        /* a stand-in for the game behind the HUD */
+        background:
+            radial-gradient(120% 90% at 20% 10%, rgba(90, 110, 160, 0.35), transparent 60%),
+            radial-gradient(90% 70% at 85% 80%, rgba(200, 120, 70, 0.28), transparent 60%),
+            linear-gradient(160deg, #10131b 0%, #1b2130 45%, #2a2119 100%);
+    }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    #panel {
+        position: fixed; left: 0.75rem; top: 0.75rem; z-index: 10;
+        display: flex; flex-wrap: wrap; gap: 0.35rem; max-width: 26rem;
+        padding: 0.5rem; border-radius: 0.7rem;
+        background: rgba(8, 9, 13, 0.82); border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #e7e7ea; font-size: 12px;
+    }
+    #panel button {
+        padding: 0.35rem 0.6rem; border-radius: 0.45rem; cursor: pointer;
+        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+        color: inherit; font: inherit;
+    }
+    #panel button.on { background: #ff3b4e; border-color: #ff3b4e; color: #fff; }
+    #panel span { opacity: 0.55; padding: 0.35rem 0.2rem; }
+</style>
+</head>
+<body>
+<iframe id="hud" src="../rs-hud/html/index.html"></iframe>
+
+<div id="panel" dir="rtl">
+    <span>پیش‌نمایش زنده</span>
+    <button id="btn-talk">صحبت (مایک)</button>
+    <button id="btn-drive">داخل ماشین</button>
+    <button id="btn-gang">شغل گنگ</button>
+    <button id="btn-gang2">گنگ جدا</button>
+    <button id="btn-low">جان کم</button>
+</div>
+
+<script>
+const frame = document.getElementById('hud');
+const fa = {
+    settings_title: 'تنظیمات HUD', settings_sub: 'ظاهر را به سلیقهٔ خودت تنظیم کن',
+    section_display: 'نمایش', section_colors: 'رنگ‌ها', opt_card: 'کارت سرور', opt_info: 'پول و شغل',
+    opt_weapon: 'کادر سلاح', opt_location: 'قطب‌نما و نام خیابان', opt_gang: 'نوار گنگ',
+    opt_lowonly: 'جان، غذا و آب فقط وقتی کم شدند', opt_units: 'واحد سرعت', accent: 'رنگ اصلی',
+    health: 'جان', armor: 'زره', hunger: 'گرسنگی', thirst: 'تشنگی', stamina: 'استقامت',
+    oxygen: 'اکسیژن', drunk: 'الکل', voice: 'صدا', gang: 'گنگ', reset: 'بازگشت به پیش‌فرض',
+    close: 'بستن', cancel_hint: 'برای لغو %s را بزن', cash: 'پول نقد', bank: 'حساب بانکی',
+    job: 'شغل', seatbelt_exit: 'اول کمربند را باز کن',
+};
+
+const settings = {
+    units: 'kmh', card: true, info: true, weapon: true, location: true, gang: true, lowOnly: false,
+    colors: {
+        accent: '#ff3b4e', health: '#ff4d5e', armor: '#5b8cff', hunger: '#ffb020', thirst: '#3b9dff',
+        stamina: '#00e5ff', oxygen: '#7dd3fc', drunk: '#c084fc', voice: '#f4f4f5',
+    },
+};
+
+const demo = { talking: false, driving: false, gang: false, separate: false, low: false };
+
+const send = (action, data = {}) => frame.contentWindow.postMessage({ action, data }, '*');
+
+frame.addEventListener('load', () => {
+    send('init', {
+        rtl: true, strings: fa, server: { name: 'Persian Vice', discord: 'discord.gg/pv', logo: '' },
+        settings, defaults: settings, lowThreshold: 30, cancelKey: 'X', currency: '$',
+        hideIdle: false, radio: {},
+    });
+    send('visibility', { hud: true, overlay: true });
+    send('layout', { safe: 0, mapX: 0.0063, mapY: 0.7627, mapW: 0.161, mapH: 0.18 });
+    tick();
+    setInterval(tick, 250);
+});
+
+function tick() {
+    send('status', {
+        id: 42,
+        health: demo.low ? 12 : 82, armor: 45,
+        hunger: demo.low ? 18 : 64, thirst: demo.low ? 22 : 71,
+        stamina: 100, voice: demo.talking ? 3 : 1,
+        talking: demo.talking, radio: false,
+    });
+    send('location', { show: true, street: 'Alta St', zone: 'Pillbox Hill', dir: 'N' });
+    send('info', {
+        cash: 12450, bank: 83000,
+        job: demo.gang ? 'Ballas' : 'police',
+        grade: demo.gang ? 'Boss' : 'Officer',
+        jobGang: demo.gang,
+        gang: demo.separate ? 'Marabunta Grande' : undefined,
+    });
+    send('weapon', { show: false });
+    send('vehicle', demo.driving
+        ? { show: true, speed: 26, gear: 3, rpm: 0.55, fuel: 62, engine: true, lights: 1, locked: true, belt: false }
+        : { show: false });
+}
+
+function toggle(button, key) {
+    demo[key] = !demo[key];
+    button.classList.toggle('on', demo[key]);
+    tick();
+}
+
+const talk = document.getElementById('btn-talk');
+const drive = document.getElementById('btn-drive');
+const gang = document.getElementById('btn-gang');
+const gang2 = document.getElementById('btn-gang2');
+const low = document.getElementById('btn-low');
+talk.addEventListener('click', () => toggle(talk, 'talking'));
+drive.addEventListener('click', () => toggle(drive, 'driving'));
+gang.addEventListener('click', () => toggle(gang, 'gang'));
+gang2.addEventListener('click', () => toggle(gang2, 'separate'));
+low.addEventListener('click', () => toggle(low, 'low'));
+</script>
+</body>
+</html>
