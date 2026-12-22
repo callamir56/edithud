@@ -182,7 +182,7 @@
                 ring.el.classList.toggle('hidden', !show);
                 if (!show) continue;
                 shown += 1;
-                const talking = Boolean(status.talking || status.radio);
+                const talking = Boolean(status.talking);
                 ring.el.classList.toggle('talking', talking);
                 ring.value.style.strokeDasharray = `${talking ? 100 : 0} 100`;
                 ring.value.style.opacity = '';

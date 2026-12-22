@@ -139,6 +139,30 @@ function HUD.setHidden(hidden)
     HUD.updateVisibility()
 end
 
+local voiceResources = { 'pma-voice', 'mumble-voip', 'esx_voice', 'saltychat' }
+local voiceRunning = false
+
+CreateThread(function()
+    while true do
+        voiceRunning = false
+        for i = 1, #voiceResources do
+            if GetResourceState(voiceResources[i]) == 'started' then
+                voiceRunning = true
+                break
+            end
+        end
+        Wait(5000)
+    end
+end)
+
+local function readTalking(player)
+    if voiceRunning then
+        local ok, value = pcall(MumbleIsPlayerTalking, player)
+        if ok and type(value) == 'boolean' then return value end
+    end
+    return truthy(NetworkIsPlayerTalking(player))
+end
+
 local function readStatus()
     local ped, player = PlayerPedId(), PlayerId()
     local proximity = LocalPlayer.state.proximity
@@ -153,7 +177,7 @@ local function readStatus()
         thirst = HUD.needs.thirst,
         drunk = HUD.needs.drunk,
         voice = percent(proximity and proximity.index or 2, Config.VoiceModes),
-        talking = truthy(NetworkIsPlayerTalking(player)),
+        talking = readTalking(player),
         radio = radioActive,
     }
 

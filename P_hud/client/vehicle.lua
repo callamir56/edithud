@@ -199,12 +199,12 @@ local function toggleSignal(side)
 end
 
 if Config.TurnSignals.enabled then
-    RegisterCommand('P_hud_signal_left', function() toggleSignal('left') end, false)
-    RegisterCommand('P_hud_signal_right', function() toggleSignal('right') end, false)
-    RegisterCommand('P_hud_signal_hazard', function() toggleSignal('both') end, false)
-    RegisterKeyMapping('P_hud_signal_left', 'HUD: left turn signal', 'keyboard', Config.TurnSignals.leftKey)
-    RegisterKeyMapping('P_hud_signal_right', 'HUD: right turn signal', 'keyboard', Config.TurnSignals.rightKey)
-    RegisterKeyMapping('P_hud_signal_hazard', 'HUD: hazard lights', 'keyboard', Config.TurnSignals.hazardKey)
+    RegisterCommand('P_hud_turn_left', function() toggleSignal('left') end, false)
+    RegisterCommand('P_hud_turn_right', function() toggleSignal('right') end, false)
+    RegisterCommand('P_hud_turn_hazard', function() toggleSignal('both') end, false)
+    RegisterKeyMapping('P_hud_turn_left', 'HUD: left turn signal', 'keyboard', Config.TurnSignals.leftKey)
+    RegisterKeyMapping('P_hud_turn_right', 'HUD: right turn signal', 'keyboard', Config.TurnSignals.rightKey)
+    RegisterKeyMapping('P_hud_turn_hazard', 'HUD: hazard lights', 'keyboard', Config.TurnSignals.hazardKey)
 
     CreateThread(function()
         while true do

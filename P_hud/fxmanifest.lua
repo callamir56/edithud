@@ -5,7 +5,7 @@ lua54 'yes'
 
 name 'P_hud'
 description 'HUD for ESX Legacy: status, live microphone, gang row, half circle speedometer with turn signals, hunger and thirst, map, player info, notifications and progress bar'
-version '1.4.0'
+version '1.5.0'
 
 shared_scripts {
     'config.lua',
@@ -23,6 +23,7 @@ client_scripts {
 
 server_scripts {
     'server/needs.lua',
+    'server/gang.lua',
 }
 
 ui_page 'html/index.html'

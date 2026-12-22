@@ -60,6 +60,14 @@ Config.Gang = {
         'tailor', 'courier', 'farmer', 'trucker', 'postman', 'banker',
         'reporter', 'judge', 'lawyer', 'journalist', 'diver', 'pilot',
     },
+
+    resource = '',
+
+    export = 'GetPlayerGang',
+
+    event = '',
+
+    command = 'ganginfo',
 }
 
 Config.HideIdleStats = false
@@ -92,8 +100,8 @@ Config.Seatbelt = {
 
 Config.TurnSignals = {
     enabled = true,
-    leftKey = '-',
-    rightKey = '=',
+    leftKey = 'MINUS',
+    rightKey = 'EQUALS',
     hazardKey = 'BACK',
     blinkMs = 380,
 }
