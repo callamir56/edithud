@@ -15,7 +15,6 @@
     --c-oxygen: #7dd3fc;
     --c-drunk: #c084fc;
     --c-voice: #f4f4f5;
-    --c-gang: #aab4c8;
 
     --glass: rgba(14, 15, 19, 0.76);
     --line: rgba(255, 255, 255, 0.09);
@@ -428,72 +427,6 @@ button {
     color: var(--muted);
 }
 
-/* ------------------------------------------------------------------ gang bar */
-
-/* bottom right corner; it hops over the speedometer while you are driving */
-#gang {
-    position: absolute;
-    right: var(--edge-x);
-    bottom: var(--edge-y);
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    max-width: 13rem;
-    height: 2.5rem;
-    padding: 0.25rem 0.8rem 0.25rem 0.3rem;
-    border-radius: 0.8rem;
-    transition: bottom 0.25s ease, opacity 0.18s ease;
-}
-
-body.driving #gang {
-    bottom: calc(var(--edge-y) + 14.8rem);
-}
-
-#gang-icon {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    display: grid;
-    place-items: center;
-    border-radius: 0.5rem;
-    background: rgba(255, 255, 255, 0.07);
-    color: var(--c-gang);
-}
-
-#gang-icon img {
-    width: 1.5rem;
-    height: 1.5rem;
-    object-fit: contain;
-}
-
-#gang-icon .icon {
-    width: 1.1rem;
-    height: 1.1rem;
-}
-
-.gang-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.25;
-}
-
-#gang-title {
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-#gang-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.85rem;
-    font-weight: 800;
-}
-
 /* ------------------------------------------------------------------ status rings */
 
 /* under the map, lined up with its edges */
@@ -504,7 +437,7 @@ body.driving #gang {
     min-width: calc(var(--map-w) * 100vw);
     display: flex;
     justify-content: center;
-    gap: 0.22rem;
+    gap: 0.14rem;
 }
 
 #dock.spread {
@@ -514,8 +447,8 @@ body.driving #gang {
 .stat {
     --c: var(--text);
     position: relative;
-    width: 2.1rem;
-    height: 2.1rem;
+    width: 2.3rem;
+    height: 2.3rem;
     color: var(--c);
 }
 
@@ -562,13 +495,13 @@ body.driving #gang {
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 0.72rem;
-    height: 0.72rem;
+    width: 0.74rem;
+    height: 0.74rem;
 }
 
 .stat .icon.image {
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 1rem;
+    height: 1rem;
 }
 
 .stat .icon img {
@@ -625,7 +558,6 @@ body.driving #gang {
 
 #hud.radio-open #side,
 #hud.radio-open #location,
-#hud.radio-open #gang,
 #hud.radio-open #dock {
     opacity: 0.35;
 }

@@ -37,7 +37,8 @@
     <span>پیش‌نمایش زنده</span>
     <button id="btn-talk">صحبت (مایک)</button>
     <button id="btn-drive">داخل ماشین</button>
-    <button id="btn-gang">گنگ</button>
+    <button id="btn-gang">شغل گنگ</button>
+    <button id="btn-gang2">گنگ جدا</button>
     <button id="btn-low">جان کم</button>
 </div>
 
@@ -62,7 +63,7 @@ const settings = {
     },
 };
 
-const demo = { talking: false, driving: false, gang: true, low: false };
+const demo = { talking: false, driving: false, gang: false, separate: false, low: false };
 
 const send = (action, data = {}) => frame.contentWindow.postMessage({ action, data }, '*');
 
@@ -88,8 +89,11 @@ function tick() {
     });
     send('location', { show: true, street: 'Alta St', zone: 'Pillbox Hill', dir: 'N' });
     send('info', {
-        cash: 12450, bank: 83000, job: 'Ballas', grade: 'Boss',
-        gang: demo.gang ? 'Ballas · Boss' : undefined,
+        cash: 12450, bank: 83000,
+        job: demo.gang ? 'Ballas' : 'police',
+        grade: demo.gang ? 'Boss' : 'Officer',
+        jobGang: demo.gang,
+        gang: demo.separate ? 'Marabunta Grande' : undefined,
     });
     send('weapon', { show: false });
     send('vehicle', demo.driving
@@ -106,10 +110,12 @@ function toggle(button, key) {
 const talk = document.getElementById('btn-talk');
 const drive = document.getElementById('btn-drive');
 const gang = document.getElementById('btn-gang');
+const gang2 = document.getElementById('btn-gang2');
 const low = document.getElementById('btn-low');
 talk.addEventListener('click', () => toggle(talk, 'talking'));
 drive.addEventListener('click', () => toggle(drive, 'driving'));
 gang.addEventListener('click', () => toggle(gang, 'gang'));
+gang2.addEventListener('click', () => toggle(gang2, 'separate'));
 low.addEventListener('click', () => toggle(low, 'low'));
 </script>
 </body>

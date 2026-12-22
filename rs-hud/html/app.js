@@ -172,7 +172,6 @@
         const vehicle = state.vehicle;
         const visible = Boolean(vehicle && vehicle.show);
         $('#speedo').classList.toggle('hidden', !visible);
-        document.body.classList.toggle('driving', visible); // the gang bar hops over the speedometer
         if (!visible) return;
 
         const mph = state.settings && state.settings.units === 'mph';
@@ -230,6 +229,15 @@
         if (show) row.querySelector('.value').textContent = value;
     }
 
+    // the picture and the label at the start of an info row (job row wears the mask in a gang)
+    function setRowFace(row, image, labelKey) {
+        if (row.dataset.face === labelKey) return;
+        row.dataset.face = labelKey;
+        const picture = row.querySelector('.info-icon img');
+        if (picture) picture.src = image;
+        row.querySelector('.label').textContent = t(labelKey);
+    }
+
     function renderInfo() {
         const info = state.info || {};
 
@@ -238,18 +246,16 @@
         setRow('#info-job', !info.job ? undefined
             : (info.grade && info.grade !== info.job ? `${info.job} · ${info.grade}` : info.job));
 
+        // gangs are jobs on most ESX servers: the job row gets the mask, so the gang
+        // is not written twice. A gang that is separate gets its own row under the job.
+        const gangOn = Boolean(state.settings && state.settings.gang);
+        const maskOnJob = gangOn && Boolean(info.jobGang) && !info.gang;
+        setRowFace($('#info-job'), maskOnJob ? 'img/icons/gang.png' : 'img/icons/job.png', maskOnJob ? 'gang' : 'job');
+        setRow('#info-gang', gangOn && info.gang ? info.gang : undefined);
+
         const enabled = Boolean(state.settings && state.settings.info);
         const empty = !$('#info .info-row:not(.hidden)');
         $('#info').classList.toggle('hidden', !enabled || empty);
-
-        // the gang you are in, bottom right, with the mask picture
-        const gang = info.gang || '';
-        const showGang = Boolean(gang) && Boolean(state.settings && state.settings.gang);
-        $('#gang').classList.toggle('hidden', !showGang);
-        if (showGang) {
-            $('#gang-name').textContent = gang;
-            $('#gang-name').title = gang;
-        }
     }
 
     function renderWeapon() {
@@ -279,9 +285,9 @@
     $('#weapon-image').addEventListener('load', () => $('#weapon-art').classList.remove('no-image'));
     $('#weapon-image').addEventListener('error', () => $('#weapon-art').classList.add('no-image'));
 
-    // if img/icons/gang.png is missing the gang bar falls back to a line icon
-    $('#gang-image').addEventListener('error', () => {
-        const tile = $('#gang-icon');
+    // if img/icons/gang.png is missing the gang row falls back to a line icon
+    $('#info-gang-image').addEventListener('error', () => {
+        const tile = $('#info-gang .info-icon');
         const icon = document.createElement('span');
         icon.className = 'icon';
         setIcon(icon, 'shield');
@@ -528,7 +534,7 @@
             applyRadioState();
 
             const dir = data.rtl ? 'rtl' : 'ltr';
-            for (const id of ['#panel', '#notifications', '#progress', '#info', '#gang']) $(id).setAttribute('dir', dir);
+            for (const id of ['#panel', '#notifications', '#progress', '#info']) $(id).setAttribute('dir', dir);
             document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
             document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
 

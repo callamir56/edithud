@@ -39,9 +39,10 @@ local function gangFromJob(job)
     return withGrade(job.label or job.name, job.grade_label)
 end
 
-local function readGang(playerData)
+-- a gang that is not the job itself: the gang table of the server, or rs-hud:setGang
+local function separateGang(playerData)
     if externalGang then return externalGang end
-    return gangFromTable(playerData.gang) or gangFromJob(playerData.job)
+    return gangFromTable(playerData.gang)
 end
 
 local function read(playerData)
@@ -58,7 +59,11 @@ local function read(playerData)
     if type(playerData.job) == 'table' then
         data.job = playerData.job.label or playerData.job.name
         data.grade = playerData.job.grade_label
-        data.gang = readGang(playerData)
+        -- when the job itself is a gang the HUD puts the mask on the job row
+        data.jobGang = gangFromJob(playerData.job) ~= nil
+    end
+    if playerData.gang ~= nil or externalGang then
+        data.gang = separateGang(playerData)
     end
 end
 
@@ -133,7 +138,7 @@ end)
 RegisterNetEvent('rs-hud:setGang', function(label)
     externalGang = type(label) == 'string' and label ~= '' and label or nil
     local playerData = ESX.GetPlayerData()
-    data.gang = externalGang or gangFromJob(type(playerData) == 'table' and playerData.job or nil)
+    data.gang = separateGang(type(playerData) == 'table' and playerData or {})
 end)
 
 CreateThread(function()
@@ -143,7 +148,8 @@ CreateThread(function()
         local wait = 500
         if HUD.loaded and HUD.visible then
             HUD.push('info', {
-                cash = data.cash, bank = data.bank, job = data.job, grade = data.grade, gang = data.gang,
+                cash = data.cash, bank = data.bank, job = data.job, grade = data.grade,
+                gang = data.gang, jobGang = data.jobGang,
             })
             local weapon = readWeapon(PlayerPedId())
             HUD.push('weapon', weapon or { show = false })
