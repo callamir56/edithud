@@ -92,8 +92,9 @@ Config.Seatbelt = {
 
 Config.TurnSignals = {
     enabled = true,
-    leftKey = '[',
-    rightKey = ']',
+    leftKey = '-',
+    rightKey = '=',
+    hazardKey = 'BACK',
     blinkMs = 380,
 }
 

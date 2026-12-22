@@ -177,8 +177,10 @@ end)
 
 local function applySignalLights()
     if vehicle == 0 then return end
-    SetVehicleIndicatorLights(vehicle, 1, signal == 'left' and signalOn)
-    SetVehicleIndicatorLights(vehicle, 0, signal == 'right' and signalOn)
+    local left = signal == 'left' or signal == 'both'
+    local right = signal == 'right' or signal == 'both'
+    SetVehicleIndicatorLights(vehicle, 1, left == true and signalOn)
+    SetVehicleIndicatorLights(vehicle, 0, right == true and signalOn)
 end
 
 local function toggleSignal(side)
@@ -199,8 +201,10 @@ end
 if Config.TurnSignals.enabled then
     RegisterCommand('P_hud_signal_left', function() toggleSignal('left') end, false)
     RegisterCommand('P_hud_signal_right', function() toggleSignal('right') end, false)
+    RegisterCommand('P_hud_signal_hazard', function() toggleSignal('both') end, false)
     RegisterKeyMapping('P_hud_signal_left', 'HUD: left turn signal', 'keyboard', Config.TurnSignals.leftKey)
     RegisterKeyMapping('P_hud_signal_right', 'HUD: right turn signal', 'keyboard', Config.TurnSignals.rightKey)
+    RegisterKeyMapping('P_hud_signal_hazard', 'HUD: hazard lights', 'keyboard', Config.TurnSignals.hazardKey)
 
     CreateThread(function()
         while true do

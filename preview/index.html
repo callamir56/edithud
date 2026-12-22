@@ -42,6 +42,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d12; }
     <button id="btn-gang2">گنگ جدا</button>
     <button id="btn-left">چراغ چپ</button>
     <button id="btn-right">چراغ راست</button>
+    <button id="btn-hazard">چراغ خطر</button>
     <button id="btn-low">جان کم</button>
 </div>
 
@@ -132,6 +133,13 @@ left.addEventListener('click', () => {
     demo.signal = demo.signal === 'left' ? null : 'left';
     left.classList.toggle('on', demo.signal === 'left');
     right.classList.toggle('on', demo.signal === 'right');
+    tick();
+});
+document.getElementById('btn-hazard').addEventListener('click', () => {
+    demo.signal = demo.signal === 'both' ? null : 'both';
+    left.classList.toggle('on', demo.signal === 'left' || demo.signal === 'both');
+    right.classList.toggle('on', demo.signal === 'right' || demo.signal === 'both');
+    document.getElementById('btn-hazard').classList.toggle('on', demo.signal === 'both');
     tick();
 });
 right.addEventListener('click', () => {

@@ -11,7 +11,7 @@
         ['thirst', 'droplet'], ['stamina', 'zap'], ['oxygen', 'bubbles'], ['drunk', 'wine'],
     ];
 
-    const STAT_IMAGES = ['health', 'hunger', 'thirst', 'stamina'];
+    const STAT_IMAGES = ['voice', 'health', 'armor', 'hunger', 'thirst', 'stamina'];
     const LOW_ONLY = ['health', 'hunger', 'thirst'];
     const COLOR_KEYS = ['accent', 'health', 'armor', 'hunger', 'thirst', 'stamina', 'oxygen', 'drunk', 'voice'];
     const TOAST_ICONS = { success: 'circle-check', error: 'circle-x', info: 'info', warning: 'triangle-alert' };
@@ -149,6 +149,21 @@
         $('#colors').appendChild(label);
     }
 
+    function setVoiceIcon(radio) {
+        const ring = rings.voice;
+        if (ring.radio === radio) return;
+        ring.radio = radio;
+        ring.icon.classList.toggle('image', !radio);
+        if (radio) {
+            setIcon(ring.icon, 'radio');
+            return;
+        }
+        const img = document.createElement('img');
+        img.src = 'img/icons/voice.png';
+        img.alt = '';
+        ring.icon.replaceChildren(img);
+    }
+
     function renderStatus() {
         const status = state.status;
         if (!status) return;
@@ -172,11 +187,7 @@
                 ring.value.style.strokeDasharray = `${talking ? 100 : 0} 100`;
                 ring.value.style.opacity = '';
 
-                const voiceIcon = status.radio ? 'radio' : 'mic';
-                if (ring.iconName !== voiceIcon) {
-                    setIcon(ring.icon, voiceIcon);
-                    ring.iconName = voiceIcon;
-                }
+                setVoiceIcon(Boolean(status.radio));
                 continue;
             }
 
@@ -232,8 +243,9 @@
         const belt = vehicle.belt ? 'ok' : (vehicle.beltWarn ? 'bad blink' : 'warn');
         setIndicator('#ind-belt', noBelt ? '' : belt, noBelt);
 
-        $('#turn-left').classList.toggle('on', vehicle.signal === 'left');
-        $('#turn-right').classList.toggle('on', vehicle.signal === 'right');
+        const both = vehicle.signal === 'both';
+        $('#turn-left').classList.toggle('on', both || vehicle.signal === 'left');
+        $('#turn-right').classList.toggle('on', both || vehicle.signal === 'right');
         $('#indicators').classList.toggle('turning', Boolean(vehicle.signal));
     }
 
