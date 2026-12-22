@@ -12,6 +12,8 @@ local vehicleClass = -1
 local fuelSource = 'native'
 local hasBelt = false
 local belted = false
+local signal = nil    -- 'left' or 'right' while a turn signal is on
+local signalOn = false -- blink phase of the car indicators
 
 ---------------------------------------------------------------------------
 -- Seatbelt
@@ -111,6 +113,7 @@ local function readDashboard(veh, details)
         locked = details.locked,
         lights = details.lights,
         fuel = details.fuel,
+        signal = signal,
     }
 
     if hasBelt then
@@ -130,12 +133,18 @@ local function enterVehicle(veh, ped)
     vehicleClass = GetVehicleClass(veh)
     fuelSource = vehicleClass == BICYCLE_CLASS and 'none' or findFuelSource()
     belted = false
+    signal, signalOn = nil, false
     hasBelt = Config.Seatbelt.enabled and not NO_BELT_CLASSES[vehicleClass]
     if hasBelt then applyWindscreen(ped) end
     HUD.inVehicle = true
 end
 
 local function leaveVehicle()
+    if vehicle ~= 0 then
+        SetVehicleIndicatorLights(vehicle, 0, false)
+        SetVehicleIndicatorLights(vehicle, 1, false)
+    end
+    signal, signalOn = nil, false
     vehicle = 0
     belted = false
     hasBelt = false
@@ -180,3 +189,48 @@ CreateThread(function()
         Wait(wait)
     end
 end)
+
+---------------------------------------------------------------------------
+-- Turn signals
+---------------------------------------------------------------------------
+
+local function applySignalLights()
+    if vehicle == 0 then return end
+    SetVehicleIndicatorLights(vehicle, 0, signal == 'left' and signalOn)
+    SetVehicleIndicatorLights(vehicle, 1, signal == 'right' and signalOn)
+end
+
+local function toggleSignal(side)
+    if not Config.TurnSignals.enabled or vehicle == 0 or not HUD.loaded then return end
+    if truthy(IsPauseMenuActive()) then return end
+    -- only the driver gets to signal
+    if GetPedInVehicleSeat(vehicle, -1) ~= PlayerPedId() then return end
+
+    -- the same key again turns the signal off
+    if signal == side then
+        signal = nil
+    else
+        signal = side
+    end
+    signalOn = signal ~= nil
+    applySignalLights()
+end
+
+if Config.TurnSignals.enabled then
+    RegisterCommand('rshud_signal_left', function() toggleSignal('left') end, false)
+    RegisterCommand('rshud_signal_right', function() toggleSignal('right') end, false)
+    RegisterKeyMapping('rshud_signal_left', 'HUD: left turn signal', 'keyboard', Config.TurnSignals.leftKey)
+    RegisterKeyMapping('rshud_signal_right', 'HUD: right turn signal', 'keyboard', Config.TurnSignals.rightKey)
+
+    CreateThread(function()
+        while true do
+            if signal and vehicle ~= 0 then
+                signalOn = not signalOn
+                applySignalLights()
+                Wait(Config.TurnSignals.blinkMs)
+            else
+                Wait(200)
+            end
+        end
+    end)
+end

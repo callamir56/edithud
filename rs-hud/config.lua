@@ -111,6 +111,17 @@ Config.Seatbelt = {
     blockExit = true,   -- a buckled player has to unbuckle before getting out
 }
 
+-- Turn signals: while you are driving, `[` blinks left and `]` blinks right.
+-- Press the same key again to switch them off; the car lights and the arrows in
+-- the speedometer blink together. Keys can be changed in GTA's key bindings
+-- (FiveM section) or here.
+Config.TurnSignals = {
+    enabled = true,
+    leftKey = '[',
+    rightKey = ']',
+    blinkMs = 380,      -- how fast the car indicators blink
+}
+
 Config.VoiceModes = 3                 -- number of pma-voice proximity modes
 Config.HideWhenInventoryOpen = true   -- ox_inventory
 

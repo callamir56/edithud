@@ -90,16 +90,55 @@
         rings[key] = { el, value: el.querySelector('.value'), icon: el.querySelector('.icon'), iconName };
     }
 
-    // speedometer tick marks along the 270 degree arc
-    for (let i = 0; i <= 10; i++) {
-        const angle = (135 + i * 27) * Math.PI / 180;
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', 100 + 77 * Math.cos(angle));
-        line.setAttribute('y1', 100 + 77 * Math.sin(angle));
-        line.setAttribute('x2', 100 + 72 * Math.cos(angle));
-        line.setAttribute('y2', 100 + 72 * Math.sin(angle));
-        line.setAttribute('class', i >= 9 ? 'tick red' : 'tick');
+    /* the dial: one open arc from the lower left, over the top, to the lower right.
+       Degrees are screen angles: 0 points right, 90 points down. */
+    const DIAL = { cx: 100, cy: 100, r: 82, from: 170, to: 370 };
+    const REDLINE = 0.86;
+    const SVG = 'http://www.w3.org/2000/svg';
+    const RAD = Math.PI / 180;
+
+    const dialPoint = (angle, radius) => [
+        DIAL.cx + Math.cos(angle * RAD) * radius,
+        DIAL.cy + Math.sin(angle * RAD) * radius,
+    ];
+
+    // a single arc from `from` to `to`, drawn the short way round
+    const dialPath = (() => {
+        const [x1, y1] = dialPoint(DIAL.from, DIAL.r);
+        const [x2, y2] = dialPoint(DIAL.to, DIAL.r);
+        const large = Math.abs(DIAL.to - DIAL.from) > 180 ? 1 : 0;
+        const sweep = DIAL.to < DIAL.from ? 0 : 1;
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${DIAL.r} ${DIAL.r} 0 ${large} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    })();
+
+    for (const id of ['#rpm-track', '#rpm-redline', '#rpm-value']) $(id).setAttribute('d', dialPath);
+
+    // 4 small ticks per number, numbers 1..8
+    const STEPS = 32;
+    for (let i = 0; i <= STEPS; i++) {
+        const ratio = i / STEPS;
+        const angle = DIAL.from + (DIAL.to - DIAL.from) * ratio;
+        const major = i % 4 === 0;
+        const red = ratio >= REDLINE;
+        const [x1, y1] = dialPoint(angle, DIAL.r - 0.8);
+        const [x2, y2] = dialPoint(angle, DIAL.r + (major ? 7 : 3.5));
+
+        const line = document.createElementNS(SVG, 'line');
+        line.setAttribute('x1', x1.toFixed(2));
+        line.setAttribute('y1', y1.toFixed(2));
+        line.setAttribute('x2', x2.toFixed(2));
+        line.setAttribute('y2', y2.toFixed(2));
+        line.setAttribute('class', `tick${major ? ' major' : ''}${red ? ' red' : ''}`);
         $('#ticks').appendChild(line);
+
+        if (!major || i === 0) continue;
+        const [tx, ty] = dialPoint(angle, DIAL.r - 11.5);
+        const number = document.createElementNS(SVG, 'text');
+        number.setAttribute('x', tx.toFixed(2));
+        number.setAttribute('y', ty.toFixed(2));
+        number.setAttribute('class', `dial-number${red ? ' red' : ''}`);
+        number.textContent = String(i / 4);
+        $('#numbers').appendChild(number);
     }
 
     for (const key of COLOR_KEYS) {
@@ -176,21 +215,14 @@
 
         const mph = state.settings && state.settings.units === 'mph';
         const speed = Math.min(999, Math.round(vehicle.speed * (mph ? 2.236936 : 3.6)));
-        const digits = String(speed);
-        const lead = document.createElement('span');
-        lead.className = 'lead';
-        lead.textContent = '0'.repeat(3 - digits.length);
-        $('#speed').replaceChildren(lead, digits);
-        $('#unit').textContent = mph ? 'MPH' : 'KM/H';
+        $('#speed').textContent = String(speed);
+        $('#unit').textContent = mph ? 'mph' : 'km/h';
         $('#gear').textContent = vehicle.bicycle ? '' : vehicle.gear;
-        $('#rpm-value').style.strokeDasharray = `${(vehicle.rpm || 0) * 0.75} 100`;
+        $('#rpm-value').style.strokeDasharray = `${Math.max(0, Math.min(100, (vehicle.rpm || 0) * 100))} 100`;
 
+        // fuel is an icon now: amber, red when it is nearly empty
         const hasFuel = vehicle.fuel !== undefined && vehicle.fuel !== null;
-        $('#fuel').classList.toggle('hidden', !hasFuel);
-        if (hasFuel) {
-            $('#fuel-fill').style.width = `${vehicle.fuel}%`;
-            $('#fuel').classList.toggle('low', vehicle.fuel <= 15);
-        }
+        setIndicator('#ind-fuel', !hasFuel ? '' : (vehicle.fuel <= 15 ? 'bad' : 'warn'), !hasFuel);
 
         const engine = vehicle.engine ? (vehicle.engineDamaged ? 'warn' : 'ok') : '';
         setIndicator('#ind-engine', engine, vehicle.bicycle);
@@ -207,6 +239,11 @@
         const noBelt = vehicle.belt === undefined || vehicle.belt === null;
         const belt = vehicle.belt ? 'ok' : (vehicle.beltWarn ? 'bad blink' : 'warn');
         setIndicator('#ind-belt', noBelt ? '' : belt, noBelt);
+
+        // turn signals, blinking on their own in css
+        $('#turn-left').classList.toggle('on', vehicle.signal === 'left');
+        $('#turn-right').classList.toggle('on', vehicle.signal === 'right');
+        $('#indicators').classList.toggle('turning', Boolean(vehicle.signal));
     }
 
     function renderLocation() {

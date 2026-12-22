@@ -39,6 +39,8 @@
     <button id="btn-drive">داخل ماشین</button>
     <button id="btn-gang">شغل گنگ</button>
     <button id="btn-gang2">گنگ جدا</button>
+    <button id="btn-left">چراغ چپ</button>
+    <button id="btn-right">چراغ راست</button>
     <button id="btn-low">جان کم</button>
 </div>
 
@@ -63,7 +65,7 @@ const settings = {
     },
 };
 
-const demo = { talking: false, driving: false, gang: false, separate: false, low: false };
+const demo = { talking: false, driving: true, gang: false, separate: false, low: false, signal: null, t: 0 };
 
 const send = (action, data = {}) => frame.contentWindow.postMessage({ action, data }, '*');
 
@@ -96,8 +98,16 @@ function tick() {
         gang: demo.separate ? 'Marabunta Grande' : undefined,
     });
     send('weapon', { show: false });
+    demo.t += 0.25;
+    const speed = demo.driving ? 14 + 9 * Math.sin(demo.t / 6) : 0; // m/s
+    const gear = Math.max(1, Math.min(6, Math.round(speed / 4)));
     send('vehicle', demo.driving
-        ? { show: true, speed: 26, gear: 3, rpm: 0.55, fuel: 62, engine: true, lights: 1, locked: true, belt: false }
+        ? {
+            show: true, speed, gear,
+            rpm: 0.25 + (speed % 4) / 6 + (demo.signal ? 0.05 : 0),
+            fuel: 62, engine: true, lights: 1, locked: true, belt: false, beltWarn: false,
+            signal: demo.signal || undefined,
+        }
         : { show: false });
 }
 
@@ -111,11 +121,25 @@ const talk = document.getElementById('btn-talk');
 const drive = document.getElementById('btn-drive');
 const gang = document.getElementById('btn-gang');
 const gang2 = document.getElementById('btn-gang2');
+const left = document.getElementById('btn-left');
+const right = document.getElementById('btn-right');
 const low = document.getElementById('btn-low');
 talk.addEventListener('click', () => toggle(talk, 'talking'));
 drive.addEventListener('click', () => toggle(drive, 'driving'));
 gang.addEventListener('click', () => toggle(gang, 'gang'));
 gang2.addEventListener('click', () => toggle(gang2, 'separate'));
+left.addEventListener('click', () => {
+    demo.signal = demo.signal === 'left' ? null : 'left';
+    left.classList.toggle('on', demo.signal === 'left');
+    right.classList.toggle('on', demo.signal === 'right');
+    tick();
+});
+right.addEventListener('click', () => {
+    demo.signal = demo.signal === 'right' ? null : 'right';
+    left.classList.toggle('on', demo.signal === 'left');
+    right.classList.toggle('on', demo.signal === 'right');
+    tick();
+});
 low.addEventListener('click', () => toggle(low, 'low'));
 </script>
 </body>

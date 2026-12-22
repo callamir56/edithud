@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'rs-hud'
-description 'HUD for ESX Legacy: status, live microphone, gang bar, hunger and thirst, map, player info, speedometer, notifications and progress bar'
-version '1.3.0'
+description 'HUD for ESX Legacy: status, live microphone, gang row, half circle speedometer with turn signals, hunger and thirst, map, player info, notifications and progress bar'
+version '1.4.0'
 
 shared_scripts {
     'config.lua',
