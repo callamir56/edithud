@@ -284,6 +284,7 @@ RegisterNUICallback('uiReady', function(_, cb)
         currency = Config.Currency,
         hideIdle = Config.HideIdleStats == true,
         radio = HUD.radio,
+        gangEnabled = not (Config.Gang and Config.Gang.enabled == false),
     })
     HUD.resync()
     HUD.updateVisibility()

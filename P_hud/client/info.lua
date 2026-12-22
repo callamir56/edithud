@@ -31,9 +31,9 @@ local function gangFromJob(job)
     return withGrade(job.label or job.name, job.grade_label)
 end
 
-local function separateGang(playerData)
+local function readGang(playerData)
     if externalGang then return externalGang end
-    return gangFromTable(playerData.gang)
+    return gangFromTable(playerData.gang) or gangFromJob(playerData.job)
 end
 
 local function read(playerData)
@@ -50,11 +50,9 @@ local function read(playerData)
     if type(playerData.job) == 'table' then
         data.job = playerData.job.label or playerData.job.name
         data.grade = playerData.job.grade_label
-
-        data.jobGang = gangFromJob(playerData.job) ~= nil
     end
-    if playerData.gang ~= nil or externalGang then
-        data.gang = separateGang(playerData)
+    if type(playerData.job) == 'table' or playerData.gang ~= nil or externalGang then
+        data.gang = readGang(playerData)
     end
 end
 
@@ -121,7 +119,7 @@ end)
 local function onSetGang(label)
     externalGang = type(label) == 'string' and label ~= '' and label or nil
     local playerData = ESX.GetPlayerData()
-    data.gang = separateGang(type(playerData) == 'table' and playerData or {})
+    data.gang = readGang(type(playerData) == 'table' and playerData or {})
 end
 
 RegisterNetEvent('P_hud:setGang', onSetGang)
@@ -135,7 +133,7 @@ CreateThread(function()
         if HUD.loaded and HUD.visible then
             HUD.push('info', {
                 cash = data.cash, bank = data.bank, job = data.job, grade = data.grade,
-                gang = data.gang, jobGang = data.jobGang,
+                gang = data.gang,
             })
             local weapon = readWeapon(PlayerPedId())
             HUD.push('weapon', weapon or { show = false })

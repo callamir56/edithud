@@ -29,6 +29,7 @@
         cancelKey: 'X',
         currency: '$',
         hideIdle: false,
+        gangEnabled: true,
         status: null,
         vehicle: null,
         location: null,
@@ -209,7 +210,8 @@
         $('#speed').textContent = String(speed);
         $('#unit').textContent = mph ? 'mph' : 'km/h';
         $('#gear').textContent = vehicle.bicycle ? '' : vehicle.gear;
-        $('#rpm-value').style.strokeDasharray = `${Math.max(0, Math.min(100, (vehicle.rpm || 0) * 100))} 100`;
+        const rpm = Math.max(0, Math.min(1, Number(vehicle.rpm) || 0));
+        $('#rpm-value').style.strokeDasharray = `${(rpm * 100).toFixed(1)} 100`;
 
         const hasFuel = vehicle.fuel !== undefined && vehicle.fuel !== null;
         setIndicator('#ind-fuel', !hasFuel ? '' : (vehicle.fuel <= 15 ? 'bad' : 'warn'), !hasFuel);
@@ -271,10 +273,9 @@
         setRow('#info-job', !info.job ? undefined
             : (info.grade && info.grade !== info.job ? `${info.job} · ${info.grade}` : info.job));
 
-        const gangOn = Boolean(state.settings && state.settings.gang);
-        const maskOnJob = gangOn && Boolean(info.jobGang) && !info.gang;
-        setRowFace($('#info-job'), maskOnJob ? 'img/icons/gang.png' : 'img/icons/job.png', maskOnJob ? 'gang' : 'job');
-        setRow('#info-gang', gangOn && info.gang ? info.gang : undefined);
+        const gangOn = state.gangEnabled && Boolean(state.settings && state.settings.gang);
+        setRowFace($('#info-job'), 'img/icons/job.png', 'job');
+        setRow('#info-gang', gangOn ? (info.gang || t('none')) : undefined);
 
         const enabled = Boolean(state.settings && state.settings.info);
         const empty = !$('#info .info-row:not(.hidden)');
@@ -538,6 +539,7 @@
             state.cancelKey = data.cancelKey || 'X';
             state.currency = data.currency ?? '$';
             state.hideIdle = Boolean(data.hideIdle);
+            state.gangEnabled = data.gangEnabled !== false;
             state.radio = data.radio || {};
             applyRadioState();
 

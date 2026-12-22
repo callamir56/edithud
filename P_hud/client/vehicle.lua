@@ -95,7 +95,7 @@ local function readDashboard(veh, details)
     local data = {
         show = true,
         speed = math.floor(speed * 10 + 0.5) / 10,
-        rpm = details.engine and percent(GetVehicleCurrentRpm(veh), 1.0) or 0,
+        rpm = details.engine and math.max(0.0, math.min(1.0, GetVehicleCurrentRpm(veh))) or 0,
         gear = speed < 0.5 and 'N' or (gear == 0 and 'R' or tostring(gear)),
         bicycle = vehicleClass == BICYCLE_CLASS,
         engine = details.engine,
@@ -177,8 +177,8 @@ end)
 
 local function applySignalLights()
     if vehicle == 0 then return end
-    SetVehicleIndicatorLights(vehicle, 0, signal == 'left' and signalOn)
-    SetVehicleIndicatorLights(vehicle, 1, signal == 'right' and signalOn)
+    SetVehicleIndicatorLights(vehicle, 1, signal == 'left' and signalOn)
+    SetVehicleIndicatorLights(vehicle, 0, signal == 'right' and signalOn)
 end
 
 local function toggleSignal(side)
@@ -206,11 +206,21 @@ if Config.TurnSignals.enabled then
         while true do
             if signal and vehicle ~= 0 then
                 signalOn = not signalOn
-                applySignalLights()
                 Wait(Config.TurnSignals.blinkMs)
             else
                 Wait(200)
             end
+        end
+    end)
+
+    CreateThread(function()
+        while true do
+            local wait = 250
+            if signal and vehicle ~= 0 then
+                wait = 0
+                applySignalLights()
+            end
+            Wait(wait)
         end
     end)
 end

@@ -95,8 +95,7 @@ function tick() {
         cash: 12450, bank: 83000,
         job: demo.gang ? 'Ballas' : 'police',
         grade: demo.gang ? 'Boss' : 'Officer',
-        jobGang: demo.gang,
-        gang: demo.separate ? 'Marabunta Grande' : undefined,
+        gang: demo.gang ? 'Ballas · Boss' : (demo.separate ? 'Marabunta Grande' : undefined),
     });
     send('weapon', { show: false });
     demo.t += 0.25;

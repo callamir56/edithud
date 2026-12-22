@@ -33,6 +33,7 @@ Locales['fa'] = {
     bank = 'حساب بانکی',
     job = 'شغل',
     gang = 'گنگ',
+    none = 'None',
     opt_gang = 'ردیف گنگ',
     eating = 'در حال غذا خوردن',
     drinking = 'در حال نوشیدن',

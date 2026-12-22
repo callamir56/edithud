@@ -33,6 +33,7 @@ Locales['en'] = {
     bank = 'Bank',
     job = 'Job',
     gang = 'Gang',
+    none = 'None',
     opt_gang = 'Gang row',
     eating = 'Eating',
     drinking = 'Drinking',
