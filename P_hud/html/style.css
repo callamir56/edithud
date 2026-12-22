@@ -30,6 +30,7 @@
     --map-h: 0.18;
     --edge-x: calc(var(--safe) * 1vw + 1.25rem);
     --edge-y: calc(var(--safe) * 1vh + 1.25rem);
+    --side-scale: 0.9;
 }
 
 *,
@@ -111,6 +112,8 @@ button {
     flex-direction: column;
     gap: 0.4rem;
     width: 17rem;
+    transform: scale(var(--side-scale, 1));
+    transform-origin: top right;
 }
 
 #flag {

@@ -659,7 +659,7 @@
 
     function measureSide() {
         const side = $('#side');
-        document.documentElement.style.setProperty('--side-end', `${side.offsetTop + side.offsetHeight}px`);
+        document.documentElement.style.setProperty('--side-end', `${side.getBoundingClientRect().bottom}px`);
     }
 
     if (typeof window.ResizeObserver === 'function') {
