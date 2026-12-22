@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>rs-hud</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- HUD: hidden until the client says otherwise -->
+    <div id="hud" class="layer hidden">
+        <div id="side">
+            <div id="brand">
+                <div id="flag"><i></i><i></i><i></i></div>
+                <div id="card" class="glass">
+                    <div id="card-logo"></div>
+                    <div class="card-text">
+                        <div id="card-name" dir="auto"></div>
+                        <div class="card-line">
+                            <span id="card-discord"></span>
+                            <span id="card-id"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="info" class="hidden">
+                <div class="info-row glass hidden" id="info-cash">
+                    <span class="info-icon"><img src="img/icons/cash.png" alt=""></span>
+                    <span class="label" data-i18n="cash"></span>
+                    <span class="value" dir="ltr"></span>
+                </div>
+                <div class="info-row glass hidden" id="info-bank">
+                    <span class="info-icon"><img src="img/icons/bank.png" alt=""></span>
+                    <span class="label" data-i18n="bank"></span>
+                    <span class="value" dir="ltr"></span>
+                </div>
+                <div class="info-row glass hidden" id="info-job">
+                    <span class="info-icon"><img src="img/icons/job.png" alt=""></span>
+                    <span class="label" data-i18n="job"></span>
+                    <span class="value" dir="auto"></span>
+                </div>
+            </div>
+
+            <div id="weapon" class="glass hidden">
+                <div id="weapon-art">
+                    <img id="weapon-image" alt="">
+                    <span class="icon" data-icon="crosshair"></span>
+                </div>
+                <div id="weapon-name" dir="auto"></div>
+                <div id="weapon-ammo" dir="ltr">
+                    <b id="weapon-clip"></b>
+                    <span id="weapon-reserve"></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="location" class="glass hidden">
+            <span class="loc-icon"><img src="img/icons/location.png" alt=""></span>
+            <div class="loc-text">
+                <div id="loc-street"></div>
+                <div id="loc-zone"></div>
+            </div>
+            <span id="loc-dir"></span>
+        </div>
+
+        <div id="gang" class="glass hidden">
+            <span id="gang-icon">
+                <img id="gang-image" src="img/icons/gang.png" alt="">
+            </span>
+            <div class="gang-text">
+                <span id="gang-title" data-i18n="gang"></span>
+                <span id="gang-name" dir="auto"></span>
+            </div>
+        </div>
+
+        <div id="dock"></div>
+
+        <div id="speedo" class="hidden">
+            <div id="gauge">
+                <svg viewBox="0 0 200 200">
+                    <circle class="disc" cx="100" cy="100" r="98"></circle>
+                    <circle class="rpm-track" cx="100" cy="100" r="87" pathLength="100" transform="rotate(135 100 100)"></circle>
+                    <circle class="rpm-redline" cx="100" cy="100" r="87" pathLength="100" transform="rotate(135 100 100)"></circle>
+                    <circle id="rpm-value" cx="100" cy="100" r="87" pathLength="100" transform="rotate(135 100 100)"></circle>
+                    <g id="ticks"></g>
+                </svg>
+                <div class="readout">
+                    <div id="gear"></div>
+                    <div id="speed"></div>
+                    <div id="unit"></div>
+                </div>
+                <div id="fuel">
+                    <span class="icon" data-icon="fuel"></span>
+                    <div id="fuel-bar"><div id="fuel-fill"></div></div>
+                </div>
+            </div>
+            <div id="indicators" class="glass">
+                <span class="ind" id="ind-engine"><span class="icon" data-icon="engine"></span></span>
+                <span class="ind" id="ind-lights"><span class="icon" data-icon="headlight"></span></span>
+                <span class="ind" id="ind-lock"><span class="icon" data-icon="lock-open"></span></span>
+                <span class="ind" id="ind-belt"><span class="icon" data-icon="seatbelt"></span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications and progress bar stay visible when the HUD is hidden -->
+    <div id="overlay" class="layer">
+        <div id="notifications"></div>
+        <div id="progress" class="glass hidden">
+            <div id="progress-head">
+                <span id="progress-label"></span>
+                <span id="progress-percent"></span>
+            </div>
+            <div id="progress-track"><div id="progress-fill"></div></div>
+            <div id="progress-hint"></div>
+        </div>
+    </div>
+
+    <div id="settings" class="hidden">
+        <div id="panel" class="glass">
+            <header>
+                <span class="badge"><span class="icon" data-icon="sliders-horizontal"></span></span>
+                <div>
+                    <h2 data-i18n="settings_title"></h2>
+                    <p data-i18n="settings_sub"></p>
+                </div>
+                <button type="button" id="btn-close" data-i18n-title="close"><span class="icon" data-icon="x"></span></button>
+            </header>
+
+            <div class="section-title" data-i18n="section_display"></div>
+            <label class="row">
+                <span data-i18n="opt_card"></span>
+                <input type="checkbox" class="switch" data-setting="card">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_info"></span>
+                <input type="checkbox" class="switch" data-setting="info">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_weapon"></span>
+                <input type="checkbox" class="switch" data-setting="weapon">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_location"></span>
+                <input type="checkbox" class="switch" data-setting="location">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_gang"></span>
+                <input type="checkbox" class="switch" data-setting="gang">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_lowonly"></span>
+                <input type="checkbox" class="switch" data-setting="lowOnly">
+            </label>
+            <div class="row">
+                <span data-i18n="opt_units"></span>
+                <div class="segmented" dir="ltr">
+                    <button type="button" data-units="kmh">KM/H</button>
+                    <button type="button" data-units="mph">MPH</button>
+                </div>
+            </div>
+
+            <div class="section-title" data-i18n="section_colors"></div>
+            <div id="colors"></div>
+
+            <button type="button" id="btn-reset">
+                <span class="icon" data-icon="rotate-ccw"></span>
+                <span data-i18n="reset"></span>
+            </button>
+        </div>
+    </div>
+
+    <script src="icons.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
