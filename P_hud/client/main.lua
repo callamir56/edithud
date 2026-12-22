@@ -106,6 +106,7 @@ end
 function HUD.openSettings()
     if not HUD.loaded or not HUD.uiReady or HUD.settingsOpen then return end
     if HUD.radio.panelOpen then return end
+    if HUD.vehMenuClose then HUD.vehMenuClose() end
     HUD.settingsOpen = true
     SetNuiFocus(true, true)
     HUD.send('openSettings')
@@ -158,7 +159,7 @@ end)
 local function readTalking(player)
     if voiceRunning then
         local ok, value = pcall(MumbleIsPlayerTalking, player)
-        if ok and type(value) == 'boolean' then return value end
+        if ok and value ~= nil then return truthy(value) end
     end
     return truthy(NetworkIsPlayerTalking(player))
 end

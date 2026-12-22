@@ -29,7 +29,7 @@ local function normalizeGang(value)
 
     local label = value.label or value.name or value.gangLabel
     if type(label) ~= 'string' or label == '' then return nil end
-    return withGrade(label, value.grade_label or value.grade_name)
+    return withGrade(label, value.grade_label or value.grade_name or value.rank)
 end
 
 local function gangFromTable(gang)
@@ -222,6 +222,7 @@ end
 local gangEvents = {
     'esx_gangs:playerLoaded', 'esx_gangs:setGang', 'esx_gangsystem:setGang',
     'P_gang:playerLoaded', 'P_gang:setGang', 'gangs:setGang',
+    'fxgangs:client:gangSpots', 'fxgangs:client:setBlip',
 }
 for i = 1, #gangEvents do
     RegisterNetEvent(gangEvents[i], onGangFromEvent)
@@ -231,6 +232,7 @@ CreateThread(function()
     Wait(1500)
     for _ = 1, 3 do
         TriggerServerEvent('P_hud:gang:request')
+        TriggerServerEvent('fxgangs:server:requestGangInfo')
         Wait(8000)
     end
     while true do

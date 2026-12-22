@@ -70,6 +70,12 @@ Config.Gang = {
     command = 'ganginfo',
 }
 
+Config.VehicleMenu = {
+    enabled = true,
+    key = 'M',
+    command = 'vehmenu',
+}
+
 Config.HideIdleStats = false
 
 Config.Needs = {

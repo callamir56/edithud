@@ -24,6 +24,7 @@
     const state = {
         strings: {},
         settings: null,
+        vehicleMenu: null,
         defaults: null,
         lowThreshold: 30,
         cancelKey: 'X',
@@ -537,6 +538,35 @@
 
     $('#btn-close').addEventListener('click', userClose);
 
+    function renderVehMenu() {
+        const menu = state.vehicleMenu || {};
+        $('#veh-name').textContent = menu.label || '';
+        document.querySelectorAll('#vehmenu [data-veh]').forEach((button) => {
+            const action = button.dataset.veh;
+            const on = action === 'engine'
+                ? Boolean(menu.engine)
+                : Boolean(menu.doors && menu.doors[action.slice(5)]);
+            button.classList.toggle('on', on);
+        });
+    }
+
+    function closeVehMenu() {
+        $('#vehmenu').classList.add('hidden');
+        post('vehClose');
+    }
+
+    document.querySelectorAll('#vehmenu [data-veh]').forEach((button) => {
+        button.addEventListener('click', () => post('vehAction', { action: button.dataset.veh }));
+    });
+
+    $('#veh-close').addEventListener('click', closeVehMenu);
+
+    document.addEventListener('keydown', (event) => {
+        if ($('#vehmenu').classList.contains('hidden')) return;
+        const key = String(event.key || '').toLowerCase();
+        if (key === 'escape' || key === 'm') closeVehMenu();
+    });
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !$('#settings').classList.contains('hidden')) userClose();
     });
@@ -602,6 +632,15 @@
         notify: toast,
         progressStart,
         progressEnd,
+        vehmenu(data) {
+            state.vehicleMenu = data || {};
+            if (data && data.open) {
+                renderVehMenu();
+                $('#vehmenu').classList.remove('hidden');
+                return;
+            }
+            $('#vehmenu').classList.add('hidden');
+        },
         openSettings() {
             if (!state.settings) return;
             fillSettings();
